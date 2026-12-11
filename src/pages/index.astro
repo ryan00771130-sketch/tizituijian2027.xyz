@@ -1,0 +1,1067 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import HomeGuideArticle from '../components/HomeGuideArticle.astro';
+import {
+  AIRPORTS_DATA,
+  BENCHMARK_VERSION,
+  getRecommendedAirports,
+  getRiskMeta,
+} from '../registry/airports-data';
+import {
+  CATEGORY_META,
+  getArticlesByCategory,
+  type ArticleCategory,
+} from '../registry/knowledge-articles';
+
+const topSix = getRecommendedAirports();
+const safeCount = AIRPORTS_DATA.filter((a) => a.riskStatus === 'safe').length;
+const aiReadyCount = AIRPORTS_DATA.filter((a) => a.aiReady).length;
+const warningList = AIRPORTS_DATA.filter((a) => a.riskStatus === 'warning');
+const aiTopList = AIRPORTS_DATA.filter((a) => a.aiReady && a.riskStatus === 'safe')
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3);
+
+const knowledgeColumns: ArticleCategory[] = [
+  'clients',
+  'tutorials',
+  'troubleshooting',
+  'wiki',
+];
+
+const homeSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2027 跨境网络与机场评测推荐榜单',
+    itemListOrder: 'https://schema.org/ItemListOrderDescending',
+    numberOfItems: AIRPORTS_DATA.length,
+    itemListElement: AIRPORTS_DATA.slice(0, 10).map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      url: `https://tizituijian2027.xyz/reviews/${item.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: '2027 年选择跨境网络机场最核心的指标是什么？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: '核心应考察线路架构（优先 IEPL/IPLC 专线）、运营年限（3 年以上老牌更稳健）、晚高峰丢包率、真实每 GB 单价以及 AI 平台（ChatGPT/Claude/Gemini）原生解锁纯净度。',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: '如何避免遇到跑路机场？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: '拒绝“永久套餐”与超低价包年无限流量诱饵；新接触的服务商一律先月付实测晚高峰，年付仅考虑运营 3 年以上且列入本门户稳健认证名单的品牌。',
+        },
+      },
+    ],
+  },
+];
+---
+
+<PortalLayout
+  title="2027机场推荐与跨境网络评测门户 - 15家IEPL专线实测总榜与优惠码"
+  description="2027机场推荐权威基准门户，基于2027-01实测纳管神行加速、大佬云、榴莲云、闪电鼠、环球梯、极连云、光速云等15家IEPL/IPLC专线服务商，提供晚高峰测速、AI纯净IP榜与核验优惠码。"
+  schemas={homeSchemas}
+>
+  <!-- 首屏双栏决策区（7:5 比例） -->
+  <section class="portal-hero">
+    <div class="portal-container portal-hero-grid">
+      <!-- 左侧 7 栏：年度评测导读与宏观基准 -->
+      <div class="portal-hero-editorial">
+        <div class="portal-hero-kicker">
+          <span class="portal-badge portal-badge-brand">{BENCHMARK_VERSION} 年度实测基准</span>
+          <span class="portal-hero-kicker-note">独立实测 · 拒绝软文 · 透明计价</span>
+        </div>
+        <h1 class="portal-hero-title">
+          跨境网络与专线机场<br />权威实测基准门户
+        </h1>
+        <p class="portal-hero-lead">
+          聚焦晚高峰 20:00–23:00 真实吞吐、IEPL/IPLC 专线稳定性、每 GB 真实成本与 ChatGPT / Claude / Gemini 原生解锁纯净度，帮助开发者与跨境办公用户做出理性、低风险的订阅决策。
+        </p>
+
+        <div class="portal-kpi-row">
+          <div class="portal-kpi-box">
+            <span class="portal-kpi-label">持续纳管服务商</span>
+            <strong class="portal-kpi-val portal-num">{AIRPORTS_DATA.length} 家</strong>
+          </div>
+          <div class="portal-kpi-box">
+            <span class="portal-kpi-label">稳健运营认证</span>
+            <strong class="portal-kpi-val portal-num">{safeCount} 家</strong>
+          </div>
+          <div class="portal-kpi-box">
+            <span class="portal-kpi-label">AI 原生解锁达标</span>
+            <strong class="portal-kpi-val portal-num">{aiReadyCount} 家</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧 5 栏：3 步选型助手 -->
+      <aside class="portal-card portal-selector-card" aria-label="3 步选型助手">
+        <div class="portal-selector-head">
+          <h2 class="portal-selector-title">3 步选型助手</h2>
+          <span class="portal-badge portal-badge-neutral">实时匹配</span>
+        </div>
+
+        <div class="portal-selector-form">
+          <div class="portal-selector-group">
+            <label for="sel-budget" class="portal-selector-label">1. 月付预算范围</label>
+            <select id="sel-budget" class="portal-select">
+              <option value="all">不限预算（综合优先）</option>
+              <option value="low">≤ 20 元 / 月（性价比档）</option>
+              <option value="mid">20 – 40 元 / 月（主力专线档）</option>
+              <option value="high">40 元以上 / 月（企业旗舰档）</option>
+            </select>
+          </div>
+
+          <div class="portal-selector-group">
+            <label for="sel-scene" class="portal-selector-label">2. 核心使用场景</label>
+            <select id="sel-scene" class="portal-select">
+              <option value="daily">日常浏览与流媒体</option>
+              <option value="ai" selected>AI 办公（ChatGPT / Claude / Gemini）</option>
+              <option value="heavy">大流量下载与多设备同步</option>
+            </select>
+          </div>
+
+          <div class="portal-selector-group">
+            <label for="sel-trait" class="portal-selector-label">3. 优先考量特性</label>
+            <select id="sel-trait" class="portal-select">
+              <option value="stable">老牌专线稳健优先</option>
+              <option value="value">每 GB 单价最低优先</option>
+              <option value="paygo">需支持不限时按量流量包</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="selector-result" class="portal-selector-result"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 模块一：编辑首推「推荐清单」Top 6 卡片（2x3 网格） -->
+  <section class="portal-section">
+    <div class="portal-container">
+      <div class="portal-section-head">
+        <div>
+          <h2 class="portal-section-title">编辑首推 · 推荐清单 Top 6</h2>
+          <p class="portal-section-desc">
+            综合晚高峰稳定性、运营年限、AI 平台纯净度与真实每 GB 单价精选的 6 家标杆服务商
+          </p>
+        </div>
+        <a href="/recommend/" class="portal-btn portal-btn-outline portal-btn-sm">查看完整推荐清单 →</a>
+      </div>
+
+      <div class="portal-top6-grid">
+        {topSix.map((item, idx) => (
+          <article class="portal-card portal-rec-card">
+            <div class="portal-rec-top">
+              <div>
+                <div class="portal-rec-badges">
+                  <span class="portal-badge portal-badge-success">编辑推荐 #{idx + 1}</span>
+                  <span class="portal-badge portal-badge-neutral portal-num">{item.launchYear} 年上线</span>
+                </div>
+                <h3 class="portal-rec-name">
+                  <a href={`/reviews/${item.slug}/`}>{item.name}</a>
+                </h3>
+              </div>
+              <div class="portal-rec-score">
+                <span class="portal-score-num portal-num">{item.score.toFixed(1)}</span>
+                <span class="portal-score-unit">分</span>
+              </div>
+            </div>
+
+            <p class="portal-rec-line">{item.lineType}</p>
+            <p class="portal-rec-summary">{item.summary}</p>
+
+            <div class="portal-rec-metrics">
+              <div class="portal-metric-cell">
+                <span class="portal-metric-label">月付起步</span>
+                <strong class="portal-metric-val portal-num">¥{item.monthlyPrice}</strong>
+              </div>
+              <div class="portal-metric-cell">
+                <span class="portal-metric-label">年付月均</span>
+                <strong class="portal-metric-val portal-num">¥{item.annualMonthlyPrice}</strong>
+              </div>
+              <div class="portal-metric-cell">
+                <span class="portal-metric-label">每 GB 单价</span>
+                <strong class="portal-metric-val portal-num">¥{item.pricePerGb.toFixed(2)}</strong>
+              </div>
+            </div>
+
+            <div class="portal-rec-coupon-row">
+              {item.couponCode ? (
+                <button
+                  type="button"
+                  class="portal-coupon-box"
+                  data-copy-coupon={item.couponCode}
+                  title="点击复制优惠码"
+                >
+                  <span>{item.discountText}</span>
+                  <span class="portal-coupon-code">{item.couponCode}</span>
+                </button>
+              ) : (
+                <span class="portal-badge portal-badge-neutral">{item.discountText}</span>
+              )}
+              {item.aiReady && (
+                <span class="portal-badge portal-badge-brand">AI 原生解锁</span>
+              )}
+            </div>
+
+            <div class="portal-rec-actions">
+              <a href={`/reviews/${item.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">
+                深度测评
+              </a>
+              <a
+                href={item.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                class="portal-btn portal-btn-primary portal-btn-sm"
+              >
+                前往官网
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块二：全库 20 家「机场排行」对比总表 -->
+  <section class="portal-section portal-section-tight" id="ranking-ledger">
+    <div class="portal-container">
+      <div class="portal-section-head">
+        <div>
+          <h2 class="portal-section-title">全库 15 家 · 机场排行对比总表</h2>
+          <p class="portal-section-desc">
+            支持多条件快速筛选与表头升降序排列，点击绿色优惠码即可一键复制
+          </p>
+        </div>
+        <a href="/ranking/" class="portal-btn portal-btn-outline portal-btn-sm">独立排行页 →</a>
+      </div>
+
+      <div class="ledger-toolbar">
+        <div class="ledger-filters" role="group" aria-label="排行榜快速筛选">
+          <button type="button" class="ledger-filter-btn is-active" data-filter="all">全部 (15)</button>
+          <button type="button" class="ledger-filter-btn" data-filter="t1">第一梯队</button>
+          <button type="button" class="ledger-filter-btn" data-filter="value">性价比 ≤20元</button>
+          <button type="button" class="ledger-filter-btn" data-filter="ai">AI 纯净解锁</button>
+          <button type="button" class="ledger-filter-btn" data-filter="paygo">含不限时包</button>
+        </div>
+        <div class="portal-num" style="font-size: 0.8125rem; color: var(--portal-text-muted);">
+          当前显示：<strong id="ledger-count">{AIRPORTS_DATA.length}</strong> 家服务商
+        </div>
+      </div>
+
+      <div class="ledger-wrap">
+        <table class="ledger-table" id="airports-ledger-table">
+          <thead>
+            <tr>
+              <th>服务商 / 梯队</th>
+              <th>风控状态</th>
+              <th>线路架构</th>
+              <th>
+                <button type="button" class="ledger-sort-btn" data-sort="monthlyPrice">
+                  月付起步 <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th>年付月均</th>
+              <th>
+                <button type="button" class="ledger-sort-btn" data-sort="pricePerGb">
+                  元/GB <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th>
+                <button type="button" class="ledger-sort-btn" data-sort="score">
+                  综合评分 <span class="sort-indicator">↓</span>
+                </button>
+              </th>
+              <th>有效优惠码</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="airports-ledger-tbody">
+            {AIRPORTS_DATA.map((item) => {
+              const risk = getRiskMeta(item.riskStatus);
+              return (
+                <tr
+                  data-tier={item.tier}
+                  data-monthly={item.monthlyPrice}
+                  data-pricegb={item.pricePerGb}
+                  data-score={item.score}
+                  data-ai={item.aiReady ? '1' : '0'}
+                  data-paygo={item.hasPayAsYouGo ? '1' : '0'}
+                >
+                  <td>
+                    <div class="ledger-brand-cell">
+                      <a href={`/reviews/${item.slug}/`} class="ledger-brand-name">{item.name}</a>
+                      <span class="ledger-brand-meta portal-num">{item.tier} · {item.launchYear}年</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class={`portal-badge ${risk.badgeClass}`}>{risk.label}</span>
+                  </td>
+                  <td>
+                    <div class="ledger-line-cell">
+                      <span>{item.lineType}</span>
+                      {item.aiReady && <span class="ledger-ai-tag">AI 原生</span>}
+                    </div>
+                  </td>
+                  <td class="ledger-num"><strong>¥{item.monthlyPrice}</strong></td>
+                  <td class="ledger-num">¥{item.annualMonthlyPrice}</td>
+                  <td class="ledger-num">¥{item.pricePerGb.toFixed(2)}</td>
+                  <td class="ledger-num">
+                    <strong style="color: var(--portal-brand);">{item.score.toFixed(1)}</strong>
+                  </td>
+                  <td>
+                    {item.couponCode ? (
+                      <button
+                        type="button"
+                        class="portal-coupon-box"
+                        data-copy-coupon={item.couponCode}
+                      >
+                        <span class="portal-coupon-code">{item.couponCode}</span>
+                      </button>
+                    ) : (
+                      <span style="font-size: 0.75rem; color: var(--portal-text-muted);">{item.discountText}</span>
+                    )}
+                  </td>
+                  <td>
+                    <div class="ledger-action-cell">
+                      <a href={`/reviews/${item.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">测评</a>
+                      <a
+                        href={item.officialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        class="portal-btn portal-btn-primary portal-btn-sm"
+                      >
+                        官网
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块三：三大特色频道直达板块 -->
+  <section class="portal-section">
+    <div class="portal-container">
+      <div class="portal-feature-grid">
+        <!-- 1. 跑路预警看板 -->
+        <article class="portal-card portal-feature-card portal-feature-danger">
+          <div class="portal-feature-head">
+            <span class="portal-badge portal-badge-danger">风控红线</span>
+            <a href="/alerts/" class="portal-feature-more">进入预警专题 →</a>
+          </div>
+          <h3 class="portal-feature-title">跑路预警与避坑核验看板</h3>
+          <p class="portal-feature-desc">
+            实时追踪存在低价永久包年诱饵、频繁断流或失联风险的高危站点，附 6 项避坑自检清单。
+          </p>
+          <ul class="portal-mini-list">
+            {warningList.map((w) => (
+              <li class="portal-mini-item">
+                <a href={`/reviews/${w.slug}/`} class="portal-mini-name">{w.name}</a>
+                <span class="portal-badge portal-badge-danger">高风险 · {w.score.toFixed(1)}分</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <!-- 2. AI 上网纯净 IP 推荐榜 -->
+        <article class="portal-card portal-feature-card">
+          <div class="portal-feature-head">
+            <span class="portal-badge portal-badge-brand">生产力专区</span>
+            <a href="/ai-network/" class="portal-feature-more">查看 AI 推荐榜 →</a>
+          </div>
+          <h3 class="portal-feature-title">AI 上网纯净 IP 推荐榜</h3>
+          <p class="portal-feature-desc">
+            针对 ChatGPT、Claude、Gemini 与 Cursor 实测，优先筛选美日新原生商宽与双 ISP 落地节点。
+          </p>
+          <ul class="portal-mini-list">
+            {aiTopList.map((a) => (
+              <li class="portal-mini-item">
+                <a href={`/reviews/${a.slug}/`} class="portal-mini-name">{a.name}</a>
+                <span class="portal-badge portal-badge-success portal-num">¥{a.monthlyPrice}/月 · {a.score.toFixed(1)}分</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <!-- 3. 性价比折算小工具入口 -->
+        <article class="portal-card portal-feature-card">
+          <div class="portal-feature-head">
+            <span class="portal-badge portal-badge-success">在线工具</span>
+            <a href="/tools/" class="portal-feature-more">打开完整工具箱 →</a>
+          </div>
+          <h3 class="portal-feature-title">性价比折算与排障自检工具</h3>
+          <p class="portal-feature-desc">
+            输入套餐总价、流量配额与节点倍率，立即核算出真实年付月均成本与每 GB 单价，识破虚标低价。
+          </p>
+          <div class="portal-card-muted" style="margin-top: 12px; font-size: 0.8125rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span>基准参考线（IEPL 专线）</span>
+              <strong class="portal-num">¥0.08 – ¥0.20 / GB</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span>高危低价预警线</span>
+              <strong class="portal-num" style="color: var(--portal-danger);">&lt; ¥0.03 / GB</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块四：客户端 / 使用教程 / 故障排查 / 机场百科 四列知识索引 -->
+  <section class="portal-section portal-section-tight">
+    <div class="portal-container">
+      <div class="portal-section-head">
+        <div>
+          <h2 class="portal-section-title">实操指南与机场百科索引</h2>
+          <p class="portal-section-desc">
+            覆盖客户端选型、分流配置、连接故障排查与网络协议原理的结构化知识库
+          </p>
+        </div>
+      </div>
+
+      <div class="portal-knowledge-grid">
+        {knowledgeColumns.map((cat) => {
+          const meta = CATEGORY_META[cat];
+          const articles = getArticlesByCategory(cat).slice(0, 4);
+          return (
+            <div class="portal-card portal-knowledge-col">
+              <div class="portal-knowledge-head">
+                <h3 class="portal-knowledge-title">{meta.name}</h3>
+                <a href={meta.href} class="portal-knowledge-more">全部 →</a>
+              </div>
+              <ul class="portal-knowledge-list">
+                {articles.map((art) => (
+                  <li>
+                    <a href={`/article/${art.category}/${art.slug}/`} class="portal-knowledge-link">
+                      {art.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块五：21 节深度导购长文 + 吸顶「本页目录」 -->
+  <HomeGuideArticle />
+</PortalLayout>
+
+<script is:inline define:vars={{ airports: AIRPORTS_DATA }}>
+  (() => {
+    // 1. 首屏 3 步选型助手实时匹配
+    const budgetEl = document.getElementById('sel-budget');
+    const sceneEl = document.getElementById('sel-scene');
+    const traitEl = document.getElementById('sel-trait');
+    const resultEl = document.getElementById('selector-result');
+
+    function updateSelector() {
+      if (!budgetEl || !sceneEl || !traitEl || !resultEl) return;
+      const budget = budgetEl.value;
+      const scene = sceneEl.value;
+      const trait = traitEl.value;
+
+      let pool = airports.filter((a) => a.riskStatus !== 'warning');
+
+      if (budget === 'low') pool = pool.filter((a) => a.monthlyPrice <= 20);
+      else if (budget === 'mid') pool = pool.filter((a) => a.monthlyPrice > 20 && a.monthlyPrice <= 40);
+      else if (budget === 'high') pool = pool.filter((a) => a.monthlyPrice > 40);
+
+      if (scene === 'ai') {
+        const aiPool = pool.filter((a) => a.aiReady);
+        if (aiPool.length > 0) pool = aiPool;
+      }
+
+      if (trait === 'paygo') {
+        const paygoPool = pool.filter((a) => a.hasPayAsYouGo);
+        if (paygoPool.length > 0) pool = paygoPool;
+      }
+
+      if (pool.length === 0) pool = airports.filter((a) => a.riskStatus === 'safe');
+
+      if (trait === 'value' || scene === 'heavy') {
+        pool.sort((a, b) => a.pricePerGb - b.pricePerGb || b.score - a.score);
+      } else {
+        pool.sort((a, b) => b.score - a.score || a.monthlyPrice - b.monthlyPrice);
+      }
+
+      const best = pool[0];
+      resultEl.innerHTML = `
+        <div class="portal-match-box">
+          <div class="portal-match-top">
+            <div>
+              <span class="portal-badge portal-badge-success">最佳匹配方案</span>
+              <div class="portal-match-name">${best.name}</div>
+            </div>
+            <div class="portal-match-price portal-num">¥${best.monthlyPrice}<span>/月起</span></div>
+          </div>
+          <div class="portal-match-meta portal-num">
+            ${best.lineType} · 评分 ${best.score.toFixed(1)} · ¥${best.pricePerGb.toFixed(2)}/GB
+          </div>
+          <div class="portal-match-actions">
+            <a href="/reviews/${best.slug}/" class="portal-btn portal-btn-outline portal-btn-sm">查看测评</a>
+            <a href="${best.officialUrl}" target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">前往官网</a>
+          </div>
+        </div>
+      `;
+    }
+
+    if (budgetEl && sceneEl && traitEl) {
+      budgetEl.addEventListener('change', updateSelector);
+      sceneEl.addEventListener('change', updateSelector);
+      traitEl.addEventListener('change', updateSelector);
+      updateSelector();
+    }
+
+    // 2. 全库 20 家总表：多条件筛选 + 表头升降序
+    const filterBtns = document.querySelectorAll('.ledger-filter-btn');
+    const sortBtns = document.querySelectorAll('.ledger-sort-btn');
+    const tbody = document.getElementById('airports-ledger-tbody');
+    const countEl = document.getElementById('ledger-count');
+
+    if (tbody) {
+      let currentFilter = 'all';
+      let currentSortKey = 'score';
+      let currentSortDir = 'desc';
+
+      function applyLedger() {
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const tier = row.getAttribute('data-tier') || '';
+          const monthly = parseFloat(row.getAttribute('data-monthly') || '0');
+          const ai = row.getAttribute('data-ai') === '1';
+          const paygo = row.getAttribute('data-paygo') === '1';
+
+          let show = true;
+          if (currentFilter === 't1') show = tier === '第一梯队';
+          else if (currentFilter === 'value') show = monthly <= 20;
+          else if (currentFilter === 'ai') show = ai;
+          else if (currentFilter === 'paygo') show = paygo;
+
+          row.style.display = show ? '' : 'none';
+          if (show) visibleCount++;
+        });
+
+        rows.sort((a, b) => {
+          const attr =
+            currentSortKey === 'monthlyPrice'
+              ? 'data-monthly'
+              : currentSortKey === 'pricePerGb'
+              ? 'data-pricegb'
+              : 'data-score';
+          const va = parseFloat(a.getAttribute(attr) || '0');
+          const vb = parseFloat(b.getAttribute(attr) || '0');
+          return currentSortDir === 'asc' ? va - vb : vb - va;
+        });
+
+        rows.forEach((row) => tbody.appendChild(row));
+        if (countEl) countEl.textContent = String(visibleCount);
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          currentFilter = btn.getAttribute('data-filter') || 'all';
+          applyLedger();
+        });
+      });
+
+      sortBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-sort') || 'score';
+          if (currentSortKey === key) {
+            currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            currentSortKey = key;
+            currentSortDir = key === 'score' ? 'desc' : 'asc';
+          }
+          sortBtns.forEach((b) => {
+            const ind = b.querySelector('.sort-indicator');
+            if (!ind) return;
+            if (b === btn) ind.textContent = currentSortDir === 'asc' ? '↑' : '↓';
+            else ind.textContent = '↕';
+          });
+          applyLedger();
+        });
+      });
+    }
+  })();
+</script>
+
+<style>
+  /* 首屏双栏决策区 7:5 */
+  .portal-hero {
+    background-color: var(--portal-surface);
+    border-bottom: 1px solid var(--portal-border);
+    padding: 36px 0 40px;
+  }
+
+  .portal-hero-grid {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .portal-hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .portal-hero-kicker-note {
+    font-size: 0.8125rem;
+    color: var(--portal-text-muted);
+  }
+
+  .portal-hero-title {
+    margin: 0 0 14px;
+    font-size: 2.125rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--portal-text);
+  }
+
+  .portal-hero-lead {
+    margin: 0 0 24px;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--portal-text-secondary);
+    max-width: 620px;
+  }
+
+  .portal-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .portal-kpi-box {
+    background-color: var(--portal-bg);
+    border: 1px solid var(--portal-border);
+    border-radius: var(--portal-radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .portal-kpi-label {
+    font-size: 0.75rem;
+    color: var(--portal-text-muted);
+  }
+
+  .portal-kpi-val {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--portal-brand);
+  }
+
+  /* 3 步选型助手 */
+  .portal-selector-card {
+    background-color: var(--portal-bg);
+  }
+
+  .portal-selector-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .portal-selector-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--portal-text);
+  }
+
+  .portal-selector-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .portal-selector-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .portal-selector-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--portal-text-secondary);
+  }
+
+  .portal-select {
+    height: 36px;
+    padding: 0 10px;
+    background-color: var(--portal-surface);
+    border: 1px solid var(--portal-border-strong);
+    border-radius: var(--portal-radius-sm);
+    font-size: 0.875rem;
+    color: var(--portal-text);
+  }
+
+  :global(.portal-match-box) {
+    background-color: var(--portal-surface);
+    border: 1px solid var(--portal-brand-border);
+    border-radius: var(--portal-radius-sm);
+    padding: 14px;
+  }
+
+  :global(.portal-match-top) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  :global(.portal-match-name) {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--portal-text);
+    margin-top: 4px;
+  }
+
+  :global(.portal-match-price) {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--portal-brand);
+  }
+
+  :global(.portal-match-price span) {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--portal-text-muted);
+  }
+
+  :global(.portal-match-meta) {
+    font-size: 0.75rem;
+    color: var(--portal-text-muted);
+    margin-bottom: 12px;
+  }
+
+  :global(.portal-match-actions) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* 模块一：Top 6 2x3 网格 */
+  .portal-top6-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .portal-rec-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .portal-rec-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .portal-rec-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .portal-rec-name {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .portal-rec-name a {
+    color: var(--portal-text);
+  }
+
+  .portal-rec-name a:hover {
+    color: var(--portal-brand);
+  }
+
+  .portal-rec-score {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    padding: 4px 10px;
+    background-color: var(--portal-brand-soft);
+    border-radius: var(--portal-radius-sm);
+    color: var(--portal-brand);
+  }
+
+  .portal-score-num {
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
+
+  .portal-score-unit {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .portal-rec-line {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--portal-brand);
+  }
+
+  .portal-rec-summary {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--portal-text-muted);
+    line-height: 1.55;
+    flex: 1 1 auto;
+  }
+
+  .portal-rec-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background-color: var(--portal-surface-alt);
+    border-radius: var(--portal-radius-sm);
+  }
+
+  .portal-metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .portal-metric-label {
+    font-size: 0.6875rem;
+    color: var(--portal-text-muted);
+  }
+
+  .portal-metric-val {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--portal-text);
+  }
+
+  .portal-rec-coupon-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .portal-rec-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  /* 模块二：总表单元格辅助 */
+  .ledger-brand-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ledger-brand-name {
+    font-weight: 700;
+    color: var(--portal-text);
+  }
+
+  .ledger-brand-name:hover {
+    color: var(--portal-brand);
+  }
+
+  .ledger-brand-meta {
+    font-size: 0.75rem;
+    color: var(--portal-text-muted);
+  }
+
+  .ledger-line-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ledger-ai-tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background-color: var(--portal-brand-soft);
+    color: var(--portal-brand);
+  }
+
+  .ledger-action-cell {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  /* 模块三：三大特色频道 */
+  .portal-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .portal-feature-danger {
+    border-color: var(--portal-danger-border);
+  }
+
+  .portal-feature-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .portal-feature-more {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .portal-feature-title {
+    margin: 0 0 6px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .portal-feature-desc {
+    margin: 0 0 14px;
+    font-size: 0.8125rem;
+    color: var(--portal-text-muted);
+    line-height: 1.55;
+  }
+
+  .portal-mini-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .portal-mini-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--portal-border);
+    font-size: 0.8125rem;
+  }
+
+  .portal-mini-name {
+    font-weight: 600;
+    color: var(--portal-text);
+  }
+
+  /* 模块四：4 列知识索引 */
+  .portal-knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .portal-knowledge-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--portal-border);
+  }
+
+  .portal-knowledge-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .portal-knowledge-more {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .portal-knowledge-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .portal-knowledge-link {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--portal-text-secondary);
+    display: block;
+  }
+
+  .portal-knowledge-link:hover {
+    color: var(--portal-brand);
+  }
+
+  @media (max-width: 1024px) {
+    .portal-hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .portal-top6-grid,
+    .portal-feature-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .portal-knowledge-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .portal-hero-title {
+      font-size: 1.625rem;
+    }
+    .portal-top6-grid,
+    .portal-feature-grid,
+    .portal-knowledge-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

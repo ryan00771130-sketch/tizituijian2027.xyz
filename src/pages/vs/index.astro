@@ -1,0 +1,48 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import { CLASH_PAIRS, getAirportBySlug } from '../../registry/airports-data';
+---
+
+<PortalLayout
+  title="机场双边对决 PK（15 组热门品牌对比）- 2027 机场推荐评测门户"
+  description="精选 15 组高转化双边对决长尾对比页，逐项拆解神行加速、大佬云、榴莲云、闪电鼠、环球梯、极连云与光速云的专线架构、套餐单价与优惠码差异。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '品牌双边对决 PK' }]} />
+
+    <header class="portal-section-head" style="margin-top: 8px;">
+      <div>
+        <h1 class="portal-section-title">15 组热门机场双边对决（VS 深度对比）</h1>
+        <p class="portal-section-desc">
+          纠结两家服务商怎么选？直接进入双边参数与套餐对照表，一眼看清晚高峰专线、不限时包与折扣差异。
+        </p>
+      </div>
+      <a href="/ranking/" class="portal-btn portal-btn-outline portal-btn-sm">查看 15 家总榜</a>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;">
+      {CLASH_PAIRS.map((pair, idx) => {
+        const left = getAirportBySlug(pair.leftSlug)!;
+        const right = getAirportBySlug(pair.rightSlug)!;
+        return (
+          <article class="portal-card" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="portal-badge portal-badge-brand portal-num">对决 #{idx + 1}</span>
+              <span class="portal-num" style="font-size: 0.75rem; color: var(--portal-text-muted);">
+                {left.score.toFixed(1)} 分 vs {right.score.toFixed(1)} 分
+              </span>
+            </div>
+            <h2 style="margin: 0; font-size: 1.0625rem;">
+              <a href={`/vs/${pair.slug}/`} style="color: var(--portal-text);">
+                {left.name} vs {right.name}
+              </a>
+            </h2>
+            <p style="margin: 0; font-size: 0.8125rem; color: var(--portal-text-secondary); flex: 1;">{pair.focus}</p>
+            <a href={`/vs/${pair.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">进入双边对比 →</a>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</PortalLayout>

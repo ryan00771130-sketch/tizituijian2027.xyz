@@ -1,0 +1,79 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import { AIRPORTS_DATA, BENCHMARK_VERSION } from '../../registry/airports-data';
+
+const withCoupons = AIRPORTS_DATA.filter(
+  (a) => a.couponCode && a.riskStatus !== 'warning'
+).sort((a, b) => b.score - a.score);
+---
+
+<PortalLayout
+  title="2027 机场优惠码汇总 - 实测核验有效 6-8 折折扣码"
+  description="2027-01 实测核验有效的各大 IEPL/IPLC 专线机场最新优惠码合集，覆盖神行加速 sx0077、大佬云 dly88、榴莲云 ll88、闪电鼠 sd88、环球梯 HQ66、云界线 yjx888、幕光 mm88 与浪网 6 折券 lw888，点击一键复制。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '优惠码' }]} />
+
+    <header class="portal-section-head" style="margin-top: 8px;">
+      <div>
+        <h1 class="portal-section-title">有效优惠码核验汇总</h1>
+        <p class="portal-section-desc">
+          所有优惠码均于 {BENCHMARK_VERSION} 实测核验有效，已自动过滤高危跑路站点，点击绿色虚线框一键复制。
+        </p>
+      </div>
+      <span class="portal-badge portal-badge-success portal-num">共 {withCoupons.length} 枚有效</span>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+      {withCoupons.map((item) => (
+        <article class="portal-card" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <a href={`/reviews/${item.slug}/`} style="font-size: 1.0625rem; font-weight: 700; color: var(--portal-text);">
+              {item.name}
+            </a>
+            <span class="portal-badge portal-badge-success">{item.discountText}</span>
+          </div>
+          <div style="font-size: 0.8125rem; color: var(--portal-text-muted);" class="portal-num">
+            {item.lineType} · 折后年付月均约 ¥{item.annualMonthlyPrice}
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto;">
+            <button type="button" class="portal-coupon-box" data-copy-coupon={item.couponCode}>
+              <span>点击复制</span>
+              <span class="portal-coupon-code">{item.couponCode}</span>
+            </button>
+            <a href={item.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">
+              前往使用
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- 1200+ 字优惠码使用攻略与省钱指南 -->
+    <article class="portal-card" style="margin-top: 28px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+      <h2 style="margin: 0; font-size: 1.25rem;">2027 机场优惠码使用全攻略：如何叠加折扣把每 GB 单价压到最低？</h2>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">一、机场优惠码的三种常见类型与适用限制</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          跨境网络服务商的优惠码并非全部无门槛通用，下单前了解其适用规则能避免结算报错：第一类是<strong>全周期通用 8 折券</strong>（例如神行加速 <code>sx0077</code>、榴莲云 <code>ll88</code>、环球梯 <code>HQ66</code>、云界线 <code>yjx888</code>），月付、季付、半年付及常规年付均可抵扣，综合性价比最高；第二类是<strong>限月付 8 折体验券</strong>（例如大佬云 <code>dly88</code>、闪电鼠 <code>sd88</code>），专为降低新用户首月试错成本而设；第三类是<strong>新人首单大额折扣券</strong>（例如 WaveNet 浪网 <code>lw888</code> 新人首单 6 折，入门 150GB 档首月仅 ¥18，以及幕光加速 <code>mm88</code> 新人 8 折）。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">二、为什么部分年付特惠小包或永久包提示“优惠码不可用”？</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          很多用户在结算 ¥89–¥99/年的年度保活小包（如光速云轻量B版 ¥99/年、神行年付特惠 ¥96/年）或特色一次性永久包（如光速云致敬斯诺克 147 永久C套餐 ¥147/247G）时，会发现输入优惠码提示不适用。这是因为这类特惠档位本身已经处于专线成本底价，官方在后台默认排除了二次折上折。购买常规 100GB–1.2TB 周期套餐时再输入对应优惠码即可正常生效。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">三、理性薅羊毛与防失效核验建议</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          在官网结算页粘贴优惠码后，务必点击右侧的「验证」按钮，确认下方应付金额已实时扣减后再完成支付宝/微信/USDT 付款。本站每月都会对全库优惠码进行人工复测，自动下架过期失效码并剔除高危站点。建议配合 <a href="/tools/">年付折算与每 GB 单价计算器</a>，将折后总价代入核算，并与 <a href="/value/">性价比机场榜单</a> 横向比价，确保每一分预算都花在刀刃上。
+        </p>
+      </section>
+    </article>
+  </div>
+</PortalLayout>

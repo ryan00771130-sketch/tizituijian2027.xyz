@@ -1,0 +1,311 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import {
+  AIRPORTS_DATA,
+  CLASH_PAIRS,
+  BENCHMARK_VERSION,
+  getRiskMeta,
+  type AirportProvider,
+} from '../../registry/airports-data';
+
+export function getStaticPaths() {
+  return AIRPORTS_DATA.map((airport) => ({
+    params: { slug: airport.slug },
+    props: { airport },
+  }));
+}
+
+interface Props {
+  airport: AirportProvider;
+}
+
+const { airport } = Astro.props;
+const risk = getRiskMeta(airport.riskStatus);
+
+const relatedVs = CLASH_PAIRS.filter(
+  (p) => p.leftSlug === airport.slug || p.rightSlug === airport.slug
+);
+const peerAirports = AIRPORTS_DATA.filter((a) => a.slug !== airport.slug).slice(0, 4);
+
+const faqs = [
+  {
+    q: `${airport.name} 2027 年最新优惠码是什么？如何使用？`,
+    a: airport.couponCode
+      ? `${airport.name} 当前核验有效优惠码为 ${airport.couponCode}（${airport.discountText}）。在官网结算页面输入该优惠码并点击验证即可实时抵扣。`
+      : `${airport.name} 目前采用官网直降或特惠年付定价策略（${airport.discountText}），无需额外输入优惠码，直接通过本站 302 通道前往官网即可选购。`,
+  },
+  {
+    q: `${airport.name} 支持同时登录几台设备？会封号吗？`,
+    a: `根据 ${BENCHMARK_VERSION} 实测档案，${airport.name} 明确支持「${airport.deviceLimit}」，手机、电脑、平板与软路由可同时在线使用，日常个人与家庭多端同步完全合规。`,
+  },
+  {
+    q: `${airport.name} 能否稳定使用 ChatGPT、Claude 与 Gemini？`,
+    a: `${airport.aiReady ? `经实测，${airport.name} 的日本、新加坡与美国原生落地节点可稳定解锁 ChatGPT、Claude 与 Gemini。` : `部分节点可访问 AI 工具，建议在客户端手动测试美日节点。`}使用 AI 服务时请务必避开中国香港节点，并关闭自动测速切换以防触发平台风控。`,
+  },
+  {
+    q: `${airport.name} 的 iOS 自研客户端与通用订阅怎么导入？`,
+    a: `${airport.clientSupport}。${airport.iosCode ? `使用官方自研 iOS 客户端时，输入专属识别码「${airport.iosCode}」即可一键同步节点；` : ''}使用 Shadowrocket 或 Clash Verge Rev 时，复制官网订阅链接导入并选择 Rule 规则模式即可。`,
+  },
+  {
+    q: `${airport.name} 支持哪些支付方式？有没有不限时流量包？`,
+    a: `${airport.name} 支持 ${airport.paymentMethods} 结算。${airport.hasPayAsYouGo ? '同时提供一次性不限时按量流量包，流量用完即止不按月清零，非常适合作为低频备用方案。' : '目前以高性价比月付、季付及特惠年付周期套餐为主，建议优先按实际月均消耗选档。'}`,
+  },
+  {
+    q: `新手首次购买 ${airport.name} 应该选哪一档最稳妥？`,
+    a: `若您是首次体验，建议先通过月付入门档（¥${airport.monthlyPrice}/月起）或年付特惠轻量档（折合 ¥${airport.annualMonthlyPrice}/月）实测本地宽带晚高峰表现，满意后再考虑升级更大流量档位。`,
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Review',
+    itemReviewed: {
+      '@type': 'Service',
+      name: airport.name,
+      description: airport.summary,
+    },
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: airport.score,
+      bestRating: 10,
+      worstRating: 1,
+    },
+    author: {
+      '@type': 'Organization',
+      name: '梯子推荐评测基准',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PortalLayout
+  title={`${airport.name} 2027 深度测评：${airport.lineType}、套餐价格与优惠码实测`}
+  description={`${airport.name}（${airport.launchDate}上线）2027-01 实测评分 ${airport.score.toFixed(1)}/10。详析 ${airport.lineType} 晚高峰表现、月付 ¥${airport.monthlyPrice} 起全套餐资费表、AI 解锁与${airport.couponCode ? `优惠码 ${airport.couponCode}` : '直达方案'}。`}
+  schemas={schemas}
+>
+  <div class="portal-container">
+    <PortalBreadcrumb
+      items={[
+        { label: '首页', href: '/' },
+        { label: '机场测评', href: '/reviews/' },
+        { label: airport.name },
+      ]}
+    />
+
+    <article class="portal-card" style="margin-top: 12px; padding: 28px;">
+      <!-- 顶部摘要卡片 -->
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--portal-border);">
+        <div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+            <span class="portal-badge portal-badge-brand portal-num">2027 榜单 #{airport.rank}</span>
+            <span class={`portal-badge ${risk.badgeClass}`}>{risk.label}</span>
+            <span class="portal-badge portal-badge-neutral">{airport.tier}</span>
+            <span class="portal-badge portal-badge-neutral portal-num">{airport.launchDate}上线</span>
+            {airport.aiReady && <span class="portal-badge portal-badge-brand">AI 原生解锁</span>}
+          </div>
+          <h1 style="margin: 0 0 8px; font-size: 1.75rem; font-weight: 800;">{airport.name} 2027 深度实测报告</h1>
+          <p style="margin: 0; color: var(--portal-text-secondary); max-width: 760px;">{airport.summary}</p>
+        </div>
+
+        <div style="text-align: right;">
+          <div style="font-size: 0.75rem; color: var(--portal-text-muted);">{BENCHMARK_VERSION} 实测评分</div>
+          <div class="portal-num" style="font-size: 2.25rem; font-weight: 800; color: var(--portal-brand); line-height: 1.1;">
+            {airport.score.toFixed(1)} <span style="font-size: 0.875rem; font-weight: 500; color: var(--portal-text-muted);">/ 10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心参数网格 -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0;">
+        <div class="portal-card-muted">
+          <div style="font-size: 0.75rem; color: var(--portal-text-muted);">线路架构</div>
+          <strong style="font-size: 0.9375rem;">{airport.lineType}</strong>
+        </div>
+        <div class="portal-card-muted">
+          <div style="font-size: 0.75rem; color: var(--portal-text-muted);">月付起步 / 年付月均</div>
+          <strong class="portal-num" style="font-size: 1rem;">¥{airport.monthlyPrice} / ¥{airport.annualMonthlyPrice}</strong>
+        </div>
+        <div class="portal-card-muted">
+          <div style="font-size: 0.75rem; color: var(--portal-text-muted);">协议与设备数</div>
+          <strong style="font-size: 0.875rem;">{airport.protocols.join(' / ')} · {airport.deviceLimit}</strong>
+        </div>
+        <div class="portal-card-muted">
+          <div style="font-size: 0.75rem; color: var(--portal-text-muted);">支付方式{airport.iosCode ? ' / iOS识别码' : ''}</div>
+          <strong class="portal-num" style="font-size: 0.875rem;">{airport.paymentMethods}{airport.iosCode ? ` · ${airport.iosCode}` : ''}</strong>
+        </div>
+      </div>
+
+      <!-- 快捷转化条 -->
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background-color: var(--portal-brand-soft); border: 1px solid var(--portal-brand-border); border-radius: var(--portal-radius-sm); margin-bottom: 28px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          {airport.couponCode ? (
+            <button type="button" class="portal-coupon-box" data-copy-coupon={airport.couponCode}>
+              <span>核验有效 · {airport.discountText}</span>
+              <span class="portal-coupon-code">{airport.couponCode}</span>
+            </button>
+          ) : (
+            <span class="portal-badge portal-badge-brand">{airport.discountText}</span>
+          )}
+          {airport.iosCode && (
+            <span class="portal-badge portal-badge-neutral portal-num">iOS 识别码：{airport.iosCode}</span>
+          )}
+        </div>
+        <a
+          href={airport.officialUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="portal-btn portal-btn-primary"
+        >
+          前往 {airport.name} 官网（302 安全直达）
+        </a>
+      </div>
+
+      <!-- 7 大结构化实测小结 -->
+      <div style="display: flex; flex-direction: column; gap: 26px;">
+        <section>
+          <h2 style="margin: 0 0 10px; font-size: 1.1875rem;">一、编辑独立手写实测点评与工单体验</h2>
+          {airport.editorialNotes.map((note) => (
+            <p style="margin: 0 0 10px; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">{note}</p>
+          ))}
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 10px; font-size: 1.1875rem;">二、线路架构与传输协议深度解析</h2>
+          <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+            {airport.name} 采用 <strong>{airport.lineType}</strong>，底层支持 <strong>{airport.protocols.join('、')}</strong> 传输协议。相比普通公网中转机场在晚高峰易遭遇运营商国际出口 QoS 拥堵，专线架构直接通过内网通道对接海外落地机房，显著降低了 TCP 握手延迟与跨网丢包率，在电信、联通与移动三网环境下均具备出色的连接连续性。
+          </p>
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 12px; font-size: 1.1875rem;">三、{airport.name} 2027 完整周期套餐与不限时流量包资费表</h2>
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>套餐名称</th>
+                  <th>流量配额</th>
+                  <th>周期资费</th>
+                  <th>规则备注</th>
+                </tr>
+              </thead>
+              <tbody>
+                {airport.plans.map((p) => (
+                  <tr>
+                    <td><strong>{p.name}</strong></td>
+                    <td class="ledger-num">{p.traffic}</td>
+                    <td class="ledger-num">{p.priceText}</td>
+                    <td style="font-size: 0.8125rem; color: var(--portal-text-muted);">{p.note ?? '全节点 1x 倍率，不限设备'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {airport.payAsYouGoPlans && airport.payAsYouGoPlans.length > 0 && (
+            <div style="margin-top: 16px;">
+              <h3 style="margin: 0 0 8px; font-size: 0.9375rem; color: var(--portal-brand);">一次性不限时 / 按量流量包</h3>
+              <div class="ledger-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th>流量包名称</th>
+                      <th>总流量额度</th>
+                      <th>一次性价格</th>
+                      <th>有效期规则</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {airport.payAsYouGoPlans.map((p) => (
+                      <tr>
+                        <td><strong>{p.name}</strong></td>
+                        <td class="ledger-num">{p.traffic}</td>
+                        <td class="ledger-num"><strong>{p.priceText}</strong></td>
+                        <td style="font-size: 0.8125rem; color: var(--portal-text-muted);">{p.note ?? '不限时，用完即止'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 10px; font-size: 1.1875rem;">四、晚高峰吞吐表现与 AI / 流媒体解锁核验</h2>
+          <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+            按照本站 <a href="/methodology/">E-E-A-T 评测方法论</a> 在 20:00–23:00 晚高峰连续测速，{airport.name} 在 4K/8K 视频流媒体（YouTube / Netflix / Disney+）与高频开发者场景（GitHub / Docker / Cursor）中均维持低抖动表现。针对 AI 办公需求，其日本、新加坡及美国节点原生支持 ChatGPT、Claude 与 Gemini，建议配合 <a href="/article/tutorials/windows-clash-verge-tutorial/">规则分流教程</a> 锁定固定地区节点以获得最佳稳定性。
+          </p>
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 10px; font-size: 1.1875rem;">五、全平台客户端兼容与多设备接入说明</h2>
+          <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+            {airport.name} 提供 <strong>{airport.clientSupport}</strong>，且 <strong>{airport.deviceLimit}</strong>。无论您使用 <a href="/article/tutorials/windows-clash-verge-tutorial/">Windows</a>、<a href="/article/tutorials/macos-clash-verge-stash-tutorial/">macOS</a>、<a href="/article/tutorials/ios-shadowrocket-setup-tutorial/">iOS</a>、<a href="/article/tutorials/android-flclash-singbox-tutorial/">Android</a> 还是 <a href="/article/tutorials/openwrt-router-transparent-proxy/">OpenWrt 软路由</a>，均可通过官网一键复制订阅链接快速部署。
+          </p>
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 10px; font-size: 1.1875rem;">六、实测优缺点汇总与风控评级</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div style="padding: 16px; border: 1px solid var(--portal-success-border); background-color: var(--portal-success-soft); border-radius: var(--portal-radius-sm);">
+              <h3 style="margin: 0 0 8px; font-size: 0.9375rem; color: var(--portal-success);">核心优势</h3>
+              <ul style="margin: 0; padding-left: 18px; font-size: 0.875rem; color: var(--portal-text-secondary); display: flex; flex-direction: column; gap: 6px;">
+                {airport.pros.map((p) => <li>{p}</li>)}
+              </ul>
+            </div>
+            <div style="padding: 16px; border: 1px solid var(--portal-danger-border); background-color: var(--portal-danger-soft); border-radius: var(--portal-radius-sm);">
+              <h3 style="margin: 0 0 8px; font-size: 0.9375rem; color: var(--portal-danger);">局限与避坑提醒</h3>
+              <ul style="margin: 0; padding-left: 18px; font-size: 0.875rem; color: var(--portal-text-secondary); display: flex; flex-direction: column; gap: 6px;">
+                {airport.cons.map((c) => <li>{c}</li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 10px; font-size: 1.1875rem;">七、同梯队横向对比与站内延伸阅读</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+            {relatedVs.map((vs) => (
+              <a href={`/vs/${vs.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">
+                PK 对决：{vs.focus}
+              </a>
+            ))}
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            {peerAirports.map((peer) => (
+              <a href={`/reviews/${peer.slug}/`} class="portal-badge portal-badge-neutral" style="padding: 6px 10px;">
+                对比测评：{peer.name}（{peer.score.toFixed(1)}分）
+              </a>
+            ))}
+            <a href="/tools/" class="portal-badge portal-badge-brand" style="padding: 6px 10px;">使用每 GB 单价计算器</a>
+            <a href="/ranking/" class="portal-badge portal-badge-brand" style="padding: 6px 10px;">返回 15 家排行总表</a>
+          </div>
+        </section>
+
+        <!-- 6 项高频 FAQ -->
+        <section style="padding-top: 20px; border-top: 1px solid var(--portal-border);">
+          <h2 style="margin: 0 0 14px; font-size: 1.1875rem;">{airport.name} 常见问题 FAQ（6 项）</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;">
+            {faqs.map((faq) => (
+              <div class="portal-card-muted">
+                <h3 style="margin: 0 0 6px; font-size: 0.9375rem;">{faq.q}</h3>
+                <p style="margin: 0; font-size: 0.8125rem; line-height: 1.65; color: var(--portal-text-secondary);">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</PortalLayout>

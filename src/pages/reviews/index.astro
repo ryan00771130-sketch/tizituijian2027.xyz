@@ -1,0 +1,71 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import { AIRPORTS_DATA, getRiskMeta } from '../../registry/airports-data';
+---
+
+<PortalLayout
+  title="机场测评 - 20 家跨境网络服务商独立深度评测库"
+  description="查阅 20 家服务商的优缺点实测拆解、线路架构核验、协议支持与风控评级报告。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '机场测评' }]} />
+
+    <header class="portal-section-head" style="margin-top: 8px;">
+      <div>
+        <h1 class="portal-section-title">机场深度测评库</h1>
+        <p class="portal-section-desc">
+          每份单品牌测评均包含线路架构、协议清单、真实资费拆解、优缺点实录与风控结论。
+        </p>
+      </div>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+      {AIRPORTS_DATA.map((item) => {
+        const risk = getRiskMeta(item.riskStatus);
+        return (
+          <article class="portal-card" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class={`portal-badge ${risk.badgeClass}`}>{risk.label}</span>
+              <span class="portal-num" style="font-weight: 800; color: var(--portal-brand);">{item.score.toFixed(1)} 分</span>
+            </div>
+            <h2 style="margin: 0; font-size: 1.0625rem;">
+              <a href={`/reviews/${item.slug}/`} style="color: var(--portal-text);">{item.name} 深度测评</a>
+            </h2>
+            <div style="font-size: 0.75rem; color: var(--portal-text-muted);" class="portal-num">
+              {item.lineType} · {item.launchYear} 年上线 · ¥{item.monthlyPrice}/月起
+            </div>
+            <p style="margin: 0; font-size: 0.8125rem; color: var(--portal-text-secondary); flex: 1;">{item.summary}</p>
+            <a href={`/reviews/${item.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">阅读完整测评 →</a>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- 1200+ 字机场测评方法与阅读指南 -->
+    <article class="portal-card" style="margin-top: 28px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+      <h2 style="margin: 0; font-size: 1.25rem;">2027 机场测评阅读指南：如何看懂一份真正客观的实测报告？</h2>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">一、为什么大多数网络“机场评测”缺乏参考价值？</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          在搜索引擎中检索机场测评时，用户经常会看到千篇一律的模板化软文：只贴一张凌晨空闲时段的 800Mbps 测速截图，绝口不提晚高峰丢包率、节点倍率、AI 平台人机验证频率以及售后工单响应速度。这类文章往往把刚上线不到一个月的廉价超售站吹捧为“年度最强”，最终让新手蒙受年付跑路损失。本站测评库严格遵循 <a href="/methodology/">E-E-A-T 透明评测方法论</a>，每一篇单品牌深度测评均包含 7 大结构化实测小结、真实周期与不限时资费表、独立手写晚高峰点评以及 6 项高频 FAQ，确保每一项结论均有据可查。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">二、读懂测评报告的四个核心指标</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          阅读任意品牌测评页时，建议重点盯住四个关键维度：第一是<strong>线路架构与协议</strong>，IEPL 与全 IPLC 纯专线在晚高峰的抗拥堵能力远高于普通公网中转，VLESS、Trojan 与 Shadowsocks 在专线环境下延迟与耗电控制最佳；第二是<strong>真实每 GB 单价与倍率</strong>，务必确认全节点 1x 倍率计费，避免被高倍率节点暗中翻倍扣费；第三是<strong>AI 与流媒体原生解锁</strong>，尤其是 ChatGPT Plus、Claude Pro、Gemini 与 Cursor 的实际可用性；第四是<strong>套餐灵活性</strong>，是否同时提供 ¥89–¥99 低门槛年度保活小包与一次性不限时流量包，直接决定了您的试错成本与备用冗余度。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">三、如何结合双边 PK 与单品牌测评做最终决定？</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          如果您已经通过排行榜或首页 3 步选型助手锁定了 2–3 家候选品牌（例如在神行加速与大佬云之间纠结，或在极连云与光速云之间权衡），建议先分别点开它们的单品牌测评页核对全档位套餐价格与优缺点实录，再前往 <a href="/vs/">15 组热门品牌双边对决 PK</a> 查看 1v1 参数对照表。确认心仪方案后，通过站内 302 安全通道前往官网并叠加核验优惠码，即可用最低成本完成首次月付实测。
+        </p>
+      </section>
+    </article>
+  </div>
+</PortalLayout>

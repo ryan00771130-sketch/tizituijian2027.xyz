@@ -1,0 +1,33 @@
+# 2027 机场推荐与跨境网络评测门户 (tizituijian2027.xyz)
+
+> 独立、中立、数据驱动的跨境网络与专线机场实测基准门户。基于 2027-01 实测基准持续纳管 15 家 IEPL / IPLC 专线服务商，提供晚高峰吞吐测速、AI（ChatGPT / Claude / Gemini）原生解锁核验、有效优惠码与跑路风控预警。
+
+## 核心决策频道
+- [门户首页与 3 步选型助手](https://tizituijian2027.xyz/): 2027 机场推荐总览、编辑首推 Top 6 与 15 家筛选排序总表。
+- [推荐清单](https://tizituijian2027.xyz/recommend/): 通过稳健认证的编辑严选专线服务商名录。
+- [机场排行总表](https://tizituijian2027.xyz/ranking/): 15 家服务商全维参数、月付/年付单价、元/GB 成本与评分总榜。
+- [性价比机场](https://tizituijian2027.xyz/value/): 月付 20 元以下与支持不限时按量流量包的优选清单。
+- [优惠码汇总](https://tizituijian2027.xyz/coupons/): 2027-01 实测核验有效的 6–8 折优惠码合集。
+- [跑路预警与风控](https://tizituijian2027.xyz/alerts/): 5 大高危跑路红线特征自检与稳健认证名录。
+- [AI 上网纯净 IP 榜](https://tizituijian2027.xyz/ai-network/): 面向 ChatGPT、Claude、Gemini 与 Cursor 的原生解锁专线推荐。
+- [15 组双边对决 PK](https://tizituijian2027.xyz/vs/): 热门品牌 1v1 深度横向对比。
+- [实用工具箱](https://tizituijian2027.xyz/tools/): 12 款外部测速与 IP 纯净度检测工具、年付折算与每 GB 单价计算器。
+- [评测方法论与 E-E-A-T 披露](https://tizituijian2027.xyz/methodology/): 实测宽带环境、评分权重公式与 302 联盟链接中立声明。
+
+## 2027-01 实测 Top 8 重点服务商
+- [神行加速深度测评 (#1)](https://tizituijian2027.xyz/reviews/shenxing-jiasu/): IEPL 专线 + VLESS，¥96/年特惠与 ¥19.88/月起（8折码 sx0077），含 100G–555G 不限时包。
+- [大佬云深度测评 (#2)](https://tizituijian2027.xyz/reviews/dalaoyun/): IEPL 专线 + VLESS，¥96/年活动包与 ¥19.99/月起（月付8折码 dly88），含 200G/500G 随心包。
+- [榴莲云深度测评 (#3)](https://tizituijian2027.xyz/reviews/liulianyun/): IEPL 专线，¥96/年金枕小包与 140G–800G 月付（8折码 ll88），含 100G/500G 终身不限时包。
+- [闪电鼠深度测评 (#4)](https://tizituijian2027.xyz/reviews/shandianshu/): IEPL 专线 + VLESS/SS，¥96/年小包与 ¥19.88/月起（月付8折码 sd88）。
+- [环球梯深度测评 (#5)](https://tizituijian2027.xyz/reviews/huanqiuti/): IEPL 专线，¥39 永久 30G 备用包至 1.2TB 极客版（8折码 HQ66）。
+- [云界线深度测评 (#6)](https://tizituijian2027.xyz/reviews/yunjiexian/): IEPL 专线，2024年4月上线，含 50G–500G 四档不限时包（8折码 yjx888）。
+- [极连云深度测评 (#7)](https://tizituijian2027.xyz/reviews/jilianyun/): 全 IPLC 纯专线，最高 2.5Gbps，全节点 1x 倍率。
+- [光速云深度测评 (#8)](https://tizituijian2027.xyz/reviews/guangsuyun/): IEPL 企业级内网专线，含 ¥147 一次性 247GB 永久C套餐与 ¥680 原生家宽定制。
+
+## 全平台实操教程与知识库
+- [Windows 10/11 教程](https://tizituijian2027.xyz/article/tutorials/windows-clash-verge-tutorial/)
+- [macOS 教程](https://tizituijian2027.xyz/article/tutorials/macos-clash-verge-stash-tutorial/)
+- [iOS / Shadowrocket 教程](https://tizituijian2027.xyz/article/tutorials/ios-shadowrocket-setup-tutorial/)
+- [Android / FlClash 教程](https://tizituijian2027.xyz/article/tutorials/android-flclash-singbox-tutorial/)
+- [Linux / Mihomo 教程](https://tizituijian2027.xyz/article/tutorials/linux-mihomo-singbox-tutorial/)
+- [OpenWrt 软路由透明代理教程](https://tizituijian2027.xyz/article/tutorials/openwrt-router-transparent-proxy/)

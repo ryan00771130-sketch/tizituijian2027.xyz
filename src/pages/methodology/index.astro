@@ -1,0 +1,62 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import { BENCHMARK_VERSION, BENCHMARK_TOTAL_PROVIDERS } from '../../registry/airports-data';
+---
+
+<PortalLayout
+  title="评测方法论与 E-E-A-T 透明披露准则 - 2027 机场推荐评测基准"
+  description="完整披露 2027 机场推荐门户的实测环境、晚高峰吞吐打分权重、AI 原生解锁核验流程、跑路风控红线以及商业联盟链接（AFF）中立声明。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '评测方法论与透明披露' }]} />
+
+    <article class="portal-card" style="margin-top: 12px; padding: 32px; max-width: 920px;">
+      <span class="portal-badge portal-badge-brand">E-E-A-T 权威透明度披露</span>
+      <h1 style="margin: 12px 0 12px; font-size: 1.75rem;">{BENCHMARK_VERSION} 跨境网络评测方法论与中立准则</h1>
+      <p style="margin: 0 0 24px; color: var(--portal-text-secondary); line-height: 1.75;">
+        本门户当前持续纳管 {BENCHMARK_TOTAL_PROVIDERS} 家跨境网络与专线机场服务商。为确保每一份评分、排行榜与双边对比（VS）均具备可复核的客观依据，特此公开我们的实测环境、权重公式与商业披露准则。
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <section>
+          <h2 style="margin: 0 0 8px; font-size: 1.125rem;">1. 实测宽带环境与采样周期</h2>
+          <p style="margin: 0; font-size: 0.9375rem; line-height: 1.75; color: var(--portal-text-secondary);">
+            所有延迟、丢包率与晚高峰峰值吞吐测试均在国内千兆电信、千兆联通及 500M 移动三网真实家宽环境下完成，重点采样时段为每日 20:00–23:00 晚高峰连续 7 天均值，避免仅截取凌晨空闲时段“跑分”。
+          </p>
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 8px; font-size: 1.125rem;">2. 综合评分（10 分制）权重构成</h2>
+          <ul style="margin: 0; padding-left: 20px; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+            <li><strong>晚高峰专线稳定性与吞吐（35%）</strong>：重点考察 IEPL/IPLC 专线丢包率、4K/8K 视频缓冲时间与大文件下载持续速率。</li>
+            <li><strong>AI 平台与流媒体原生解锁（25%）</strong>：实测 ChatGPT、Claude、Gemini、Cursor 与 Netflix / Disney+ 的可用性与人机验证触发频率。</li>
+            <li><strong>真实每 GB 单价与套餐灵活性（20%）</strong>：结合节点倍率核算真实成本，并评估是否提供 96 元级年付保活与一次性不限时流量包。</li>
+            <li><strong>风控安全与工单服务（20%）</strong>：考察运营历史、倍率透明度、是否不限设备数以及真实工单人工响应时效。</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 8px; font-size: 1.125rem;">3. AI 纯净度、流媒体解锁与倍率核验流程</h2>
+          <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+            针对 2027 年核心刚需——AI 生产力办公，我们在每家服务商的日本、新加坡与美国节点上均使用真实账号核验 ChatGPT Plus、Claude Pro、Google Gemini 与 Cursor 的连通性，并结合 Scamalytics 与 Ping0.cc 记录出口 IP 的欺诈评分与 ASN 归属，剔除频繁弹出人机验证或存在严重污染的脏机房节点。同时，我们会逐一核对官网后台与客户端订阅中的节点倍率标注，确保所有上榜品牌主力节点均为 1x 倍率透明计费。
+          </p>
+        </section>
+
+        <section>
+          <h2 style="margin: 0 0 8px; font-size: 1.125rem;">4. 商业联盟链接（AFF）与 302 跳转透明声明</h2>
+          <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+            本站部分「前往官网」按钮采用站内 `/go/[slug]` 302 联盟跳转链接。当您通过链接注册订阅时，本站可能获得少量推广佣金以覆盖测试账号采购、三网宽带与服务器运维成本，但这绝不会增加您的购买价格（使用本站核验优惠码反而可享受 6–8 折优惠），且任何服务商一旦触发跑路预警红线、晚高峰严重劣化或工单长期失联，均会被立即降级或移出推荐清单并公示于 <a href="/alerts/">跑路预警专题</a>。
+          </p>
+        </section>
+
+        <section style="padding-top: 16px; border-top: 1px solid var(--portal-border); display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="/ranking/" class="portal-btn portal-btn-primary portal-btn-sm">查看 15 家实测总榜</a>
+          <a href="/alerts/" class="portal-btn portal-btn-outline portal-btn-sm">跑路预警风控红线</a>
+          <a href="/vs/" class="portal-btn portal-btn-outline portal-btn-sm">15 组双边对决 PK</a>
+          <a href="/tools/" class="portal-btn portal-btn-outline portal-btn-sm">资费核算与排障工具</a>
+        </section>
+      </div>
+    </article>
+  </div>
+</PortalLayout>

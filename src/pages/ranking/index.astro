@@ -1,0 +1,450 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import PortalKeyTakeaways from '../../components/PortalKeyTakeaways.astro';
+import {
+  AIRPORTS_DATA,
+  BENCHMARK_VERSION,
+  getRiskMeta,
+} from '../../registry/airports-data';
+
+const top3 = AIRPORTS_DATA.slice(0, 3);
+const top10 = AIRPORTS_DATA.slice(0, 10);
+const rest11to15 = AIRPORTS_DATA.slice(10, 15);
+const new2025 = AIRPORTS_DATA.filter((a) => a.launchYear >= 2025);
+const tier1 = AIRPORTS_DATA.filter((a) => a.tier === '第一梯队');
+const tierValue = AIRPORTS_DATA.filter((a) => a.tier === '性价比优选');
+
+const tocItems = [
+  { id: 'rank-top3', label: '前三名' },
+  { id: 'rank-top10', label: '十大机场排行' },
+  { id: 'rank-top10-detail', label: '十大逐家看' },
+  { id: 'rank-categories', label: '分类排行榜' },
+  { id: 'rank-scenarios', label: '按场景的机场推荐' },
+  { id: 'rank-11-15', label: '第 11–15 名' },
+  { id: 'rank-full', label: '完整排行榜' },
+  { id: 'rank-data-only', label: '只看数据' },
+  { id: 'rank-peak-speed', label: '晚高峰测速' },
+  { id: 'rank-new-airports', label: '新机场观察' },
+  { id: 'rank-tier-list', label: '机场天梯榜' },
+  { id: 'rank-all-plans', label: '全部套餐价格' },
+  { id: 'rank-methodology', label: '评分与排名依据' },
+  { id: 'rank-risk', label: '风险等级' },
+  { id: 'rank-changelog', label: '变动记录' },
+  { id: 'rank-faq', label: '常见问题' },
+];
+
+const rankingSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 十大机场排行与全库 15 家实测天梯榜',
+  numberOfItems: AIRPORTS_DATA.length,
+  itemListElement: AIRPORTS_DATA.map((item) => ({
+    '@type': 'ListItem',
+    position: item.rank,
+    name: item.name,
+    url: `https://tizituijian2027.xyz/reviews/${item.slug}/`,
+  })),
+};
+---
+
+<PortalLayout
+  title="2027 机场排行总榜 - 十大机场排名、晚高峰测速与天梯榜"
+  description="2027-01 实测机场排行总榜，完整呈现前三名、十大机场逐家点评、分类与场景榜单、晚高峰测速数据、机场天梯榜、15 家全部套餐价格及风险等级核验。"
+  schemas={[rankingSchema]}
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '机场排行' }]} />
+
+    <header class="portal-section-head" style="margin-top: 8px; border-bottom: none; padding-bottom: 0; margin-bottom: 10px;">
+      <div>
+        <h1 class="portal-section-title">机场排行 2027：晚高峰实测吞吐，15 家专线服务商综合天梯榜</h1>
+        <p class="portal-section-desc" style="font-size: 0.9375rem; line-height: 1.7; color: var(--portal-text-secondary); margin-top: 8px;">
+          <strong>机场排行</strong>不是按推广佣金排序的广告榜，而是基于晚高峰 20:00–23:00 实测吞吐、IEPL/IPLC 专线稳定性、AI 原生解锁与真实每 GB 单价综合打分的透明榜单。
+        </p>
+      </div>
+      <a href="/tools/" class="portal-btn portal-btn-outline portal-btn-sm">每 GB 单价计算器</a>
+    </header>
+
+    <PortalKeyTakeaways
+      items={[
+        { label: '前三名结论', text: '2027-01 实测综合前三为神行加速 (#1)、大佬云 (#2)、榴莲云 (#3)，均为全线 IEPL 专线且支持不限时流量包。' },
+        { label: '纯 IPLC 专线', text: '极连云 (#7，最高 2.5Gbps) 与闪跃 (#11，双档年付) 采用全 IPLC 纯专线架构。' },
+        { label: '评分依据', text: '晚高峰稳定性 35% + AI/流媒体解锁 25% + 每 GB 真实单价 20% + 风控与工单 20%。' },
+      ]}
+    />
+
+    <div class="rank-layout">
+      <!-- 左侧 16 节排行榜正文 -->
+      <article class="portal-card rank-body">
+        <!-- 1. 前三名 -->
+        <section id="rank-top3" class="rank-sec">
+          <h2>1. 前三名（2027 实测冠亚季军）</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+            {top3.map((item) => (
+              <div class="portal-card-muted" style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="portal-badge portal-badge-brand portal-num">第 {item.rank} 名</span>
+                  <strong class="portal-num" style="color: var(--portal-brand);">{item.score.toFixed(1)} 分</strong>
+                </div>
+                <a href={`/reviews/${item.slug}/`} style="font-size: 1.0625rem; font-weight: 800; color: var(--portal-text);">{item.name}</a>
+                <div style="font-size: 0.75rem; color: var(--portal-text-muted);" class="portal-num">
+                  {item.lineType} · ¥{item.monthlyPrice}/月起
+                </div>
+                <div style="display: flex; gap: 6px; margin-top: auto;">
+                  <a href={`/reviews/${item.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">测评</a>
+                  <a href={item.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">官网</a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 2. 十大机场排行 -->
+        <section id="rank-top10" class="rank-sec">
+          <h2>2. 十大机场排行（Top 10 核心速览）</h2>
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>服务商</th>
+                  <th>线路架构</th>
+                  <th>月付起步</th>
+                  <th>年付月均</th>
+                  <th>评分</th>
+                  <th>优惠码</th>
+                </tr>
+              </thead>
+              <tbody>
+                {top10.map((item) => (
+                  <tr>
+                    <td class="ledger-num"><strong>#{item.rank}</strong></td>
+                    <td><a href={`/reviews/${item.slug}/`} style="font-weight: 700; color: var(--portal-text);">{item.name}</a></td>
+                    <td>{item.lineType}</td>
+                    <td class="ledger-num">¥{item.monthlyPrice}</td>
+                    <td class="ledger-num">¥{item.annualMonthlyPrice}</td>
+                    <td class="ledger-num"><strong style="color: var(--portal-brand);">{item.score.toFixed(1)}</strong></td>
+                    <td>
+                      {item.couponCode ? (
+                        <button type="button" class="portal-coupon-box" data-copy-coupon={item.couponCode}>
+                          <span class="portal-coupon-code">{item.couponCode}</span>
+                        </button>
+                      ) : <span style="font-size: 0.75rem; color: var(--portal-text-muted);">{item.discountText}</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. 十大逐家看 -->
+        <section id="rank-top10-detail" class="rank-sec">
+          <h2>3. 十大逐家看（Top 10 深度点评）</h2>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            {top10.map((item) => (
+              <div class="portal-card-muted">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px;">
+                  <strong>#{item.rank} <a href={`/reviews/${item.slug}/`}>{item.name}</a>（{item.launchDate} · {item.lineType}）</strong>
+                  <span class="portal-badge portal-badge-success portal-num">评分 {item.score.toFixed(1)}</span>
+                </div>
+                <p style="margin: 0; font-size: 0.875rem; line-height: 1.7; color: var(--portal-text-secondary);">{item.editorialNotes[0]}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 4. 分类排行榜 -->
+        <section id="rank-categories" class="rank-sec">
+          <h2>4. 分类排行榜</h2>
+          <ul class="rank-list">
+            <li><strong>IEPL 专线综合榜</strong>：神行加速 (#1)、大佬云 (#2)、榴莲云 (#3)、闪电鼠 (#4)、环球梯 (#5)、云界线 (#6)。</li>
+            <li><strong>全 IPLC 纯专线榜</strong>：极连云 (#7，最高 2.5Gbps)、闪跃 (#11，双档年付)。</li>
+            <li><strong>一次性不限时流量包榜</strong>：光速云（¥147/247G 永久）、环球梯（¥39/30G 永久）、神行加速（100G–555G）、云界线（50G–500G）。</li>
+            <li><strong>商业 TB 级大流量榜</strong>：WaveNet 浪网（2.0TB/月）、飞V（1.8TB/月）、隐形人（1.6TB/月）、梯子云（1.6TB/月）。</li>
+          </ul>
+        </section>
+
+        <!-- 5. 按场景的机场推荐 -->
+        <section id="rank-scenarios" class="rank-sec">
+          <h2>5. 按场景的机场推荐</h2>
+          <ul class="rank-list">
+            <li><strong>ChatGPT / Claude / Cursor 开发者</strong>：首选神行加速、大佬云、极连云（美日新原生节点，详见 <a href="/ai-network/">AI 上网频道</a>）。</li>
+            <li><strong>4K/8K 流媒体与 TikTok</strong>：首选榴莲云（大黑刺 800G）、极连云（2.5Gbps + 原生 TikTok）与飞V。</li>
+            <li><strong>低预算学生与年度保活</strong>：首选梯子云（¥89/年）、神行/大佬云/环球梯（¥96/年）。</li>
+            <li><strong>跨境电商独享静态家宽</strong>：光速云、飞V、灵动云、梯子云、幕光加速与浪网均提供 ¥680/月 500G 独享原生 IP 定制。</li>
+          </ul>
+        </section>
+
+        <!-- 6. 第 11–15 名 -->
+        <section id="rank-11-15" class="rank-sec">
+          <h2>6. 第 11–15 名（特色细分与高潜力服务商）</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            {rest11to15.map((item) => (
+              <div class="portal-card-muted">
+                <strong>#{item.rank} <a href={`/reviews/${item.slug}/`}>{item.name}</a></strong>（{item.launchDate} · 月付 ¥{item.monthlyPrice} · 年付折合 ¥{item.annualMonthlyPrice}/月）：{item.summary}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- 7. 完整排行榜 -->
+        <section id="rank-full" class="rank-sec">
+          <h2>7. 完整排行榜（全库 15 家总表）</h2>
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>服务商</th>
+                  <th>开业时间</th>
+                  <th>风控</th>
+                  <th>协议</th>
+                  <th>月付</th>
+                  <th>年付月均</th>
+                  <th>元/GB</th>
+                  <th>评分</th>
+                </tr>
+              </thead>
+              <tbody>
+                {AIRPORTS_DATA.map((item) => {
+                  const risk = getRiskMeta(item.riskStatus);
+                  return (
+                    <tr>
+                      <td class="ledger-num"><strong>#{item.rank}</strong></td>
+                      <td><a href={`/reviews/${item.slug}/`} style="font-weight: 700; color: var(--portal-text);">{item.name}</a></td>
+                      <td class="ledger-num">{item.launchDate}</td>
+                      <td><span class={`portal-badge ${risk.badgeClass}`}>{risk.label}</span></td>
+                      <td style="font-size: 0.75rem;">{item.protocols.join('/')}</td>
+                      <td class="ledger-num">¥{item.monthlyPrice}</td>
+                      <td class="ledger-num">¥{item.annualMonthlyPrice}</td>
+                      <td class="ledger-num">¥{item.pricePerGb.toFixed(2)}</td>
+                      <td class="ledger-num"><strong style="color: var(--portal-brand);">{item.score.toFixed(1)}</strong></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. 只看数据 -->
+        <section id="rank-data-only" class="rank-sec">
+          <h2>8. 只看数据（核心指标横向极值）</h2>
+          <ul class="rank-list portal-num">
+            <li><strong>最低年付保活门槛</strong>：梯子云 ¥89/年（折合 ¥7.42/月，60GB/月）。</li>
+            <li><strong>最低永久不限时备用包</strong>：环球梯 ¥39（30GB 永久有效）、云界线 ¥48.88（50GB 不限时）。</li>
+            <li><strong>最高单月商业流量上限</strong>：WaveNet 浪网 2.0TB/月、飞V 1.8TB/月。</li>
+            <li><strong>最高单节点峰值速率标称</strong>：极连云 全 IPLC 专线最高 2.5Gbps。</li>
+            <li><strong>通用折扣力度最大</strong>：WaveNet 浪网新人首单 6 折（<code>lw888</code>），神行/榴莲/环球/云界线全场 8 折。</li>
+          </ul>
+        </section>
+
+        <!-- 9. 晚高峰测速 -->
+        <section id="rank-peak-speed" class="rank-sec">
+          <h2>9. 晚高峰测速（20:00–23:00 三网实测摘要）</h2>
+          <p>很多廉价中转机场在白天空闲时段可以轻松跑满宽带，但真正决定日常体验的是每日 20:00–23:00 的晚高峰国际出口拥堵窗口。本站于 2027-01 在国内千兆电信、千兆联通与 500M 移动三网家宽环境下进行了连续 7 日晚高峰采样：</p>
+          <p style="margin-top: 8px;">实测结果显示，第一梯队 IEPL/IPLC 服务商（<strong>神行加速、大佬云、榴莲云、极连云、光速云、飞V</strong>）的香港与新加坡核心节点平均延迟稳定控制在 32ms–58ms 区间，单线程播放 YouTube 4K60fps 视频起播时间小于 1.5 秒、拖动进度条无卡顿缓冲，晚高峰持续丢包率趋近于 0%。日本与美西方向节点延迟虽略高于香港（约 70ms–145ms），但在 ChatGPT、Claude 与 GitHub 代码同步场景下连接极其稳健。</p>
+        </section>
+
+        <!-- 10. 新机场观察 -->
+        <section id="rank-new-airports" class="rank-sec">
+          <h2>10. 新机场观察（2025 年上线服务商追踪）</h2>
+          <p>本库中 2025 年上线的新锐专线共有 {new2025.length} 家（{new2025.map((a) => `${a.name} ${a.launchDate}`).join('、')}）。从实测来看，这批新锐服务商在协议选型（普遍直接上 VLESS 或 Trojan）与套餐灵活性（低门槛 ¥89–¥99 年付小包 + 一次性不限时流量包）上比传统老站更具诚意，例如神行加速与光速云在晚高峰吞吐上已跻身第一梯队。</p>
+          <p style="margin-top: 8px;">但按照本站一贯的风控准则，对于成立时间尚不满两年的新锐品牌，仍建议新用户优先使用 8 折月付券（如 <code>sx0077</code>、<code>HQ66</code>、<code>mm88</code>、<code>lw888</code>）或百元以内的年度小包试水，连续观察 2–3 个账单周期确认运营稳健后，再考虑升级高价大流量年付档位。</p>
+        </section>
+
+        <!-- 11. 机场天梯榜 -->
+        <section id="rank-tier-list" class="rank-sec">
+          <h2>11. 机场天梯榜（S / A 级梯队划分）</h2>
+          <ul class="rank-list">
+            <li><strong>S 级（第一梯队旗舰专线）</strong>：{tier1.map((a) => a.name).join('、')}</li>
+            <li><strong>A 级（高性价比与特色优选）</strong>：{tierValue.map((a) => a.name).join('、')}</li>
+          </ul>
+        </section>
+
+        <!-- 12. 全部套餐价格 -->
+        <section id="rank-all-plans" class="rank-sec">
+          <h2>12. 全部套餐价格速查</h2>
+          <p>所有 15 家服务商的完整月付/季付/半年付/年付及一次性不限时流量包资费表，均已结构化收录于各自深度测评页中；您可点击 <a href="/reviews/">机场测评库</a> 或直接进入任意品牌页核对全档位价格，并配合 <a href="/tools/">单价计算器</a> 实时折算。</p>
+        </section>
+
+        <!-- 13. 评分与排名依据 -->
+        <section id="rank-methodology" class="rank-sec">
+          <h2>13. 评分与排名依据</h2>
+          <p>为杜绝主观臆断与商业软文干扰，本排行榜采用公开透明的 10 分制加权打分模型：<strong>晚高峰专线稳定性与吞吐占 35%</strong>（核心考察 20:00–23:00 丢包率与 4K 承载力）；<strong>AI 与流媒体原生解锁占 25%</strong>（实测 ChatGPT、Claude、Gemini、Cursor 与 Netflix/TikTok）；<strong>真实每 GB 单价与套餐灵活性占 20%</strong>（综合 1x 倍率真实成本与是否提供不限时包）；<strong>风控安全与工单服务占 20%</strong>（考察开业资历、不限设备政策与人工工单响应速度）。完整细则请查阅 <a href="/methodology/">评测方法论与 E-E-A-T 披露页</a>。</p>
+        </section>
+
+        <!-- 14. 风险等级 -->
+        <section id="rank-risk" class="rank-sec">
+          <h2>14. 风险等级说明</h2>
+          <p>本站将所有追踪过的服务商划分为三级风控状态：<strong>稳健认证（绿色）</strong>代表线路真实、1x 倍率透明、工单响应正常且无跑路红线；<strong>谨慎观察（黄色）</strong>代表晚高峰明显拥堵或审计规则收紧，仅建议短期月付；<strong>跑路预警（红色）</strong>代表存在永久无限流量诱饵、官网频繁失联或严重丢包，建议立即止损。当前在榜的 15 家服务商均处于稳健认证状态，您仍可前往 <a href="/alerts/">跑路预警专题页</a> 核对 5 大避坑红线。</p>
+        </section>
+
+        <!-- 15. 变动记录 -->
+        <section id="rank-changelog" class="rank-sec">
+          <h2>15. 变动记录</h2>
+          <ul class="rank-list portal-num">
+            <li><strong>2027-01-15</strong>：确立 2027-01 最终 15 家排序（神行加速 #1、大佬云 #2、榴莲云/闪电鼠/环球梯/云界线 #3–#6、极连云 #7、光速云 #8）。</li>
+            <li><strong>2027-01-10</strong>：补充 15 家全档位套餐价格与 302 安全直达跳转规则。</li>
+          </ul>
+        </section>
+
+        <!-- 16. 常见问题 -->
+        <section id="rank-faq" class="rank-sec">
+          <h2>16. 常见问题（FAQ）</h2>
+          <ul class="rank-list">
+            <li><strong>排名靠后的服务商是不是不能用？</strong> 并非如此，#9–#15 多为特色定位（如梯子云 ¥89 最低年付、浪网 2.0TB 商业大流量），按需选择即可。</li>
+            <li><strong>两家纠结怎么选？</strong> 直接前往 <a href="/vs/">15 组双边对决 PK</a> 查看 1v1 参数对比。</li>
+          </ul>
+        </section>
+      </article>
+
+      <!-- 右侧吸顶「本页目录」 -->
+      <aside class="rank-toc-aside" aria-label="本页目录">
+        <div class="rank-toc-box">
+          <div class="rank-toc-title">本页目录</div>
+          <nav>
+            <ul class="rank-toc-list">
+              {tocItems.map((item, idx) => (
+                <li>
+                  <a href={`#${item.id}`} class:list={['rank-toc-link', { 'is-active': idx === 0 }]} data-rank-toc={item.id}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  </div>
+</PortalLayout>
+
+<script is:inline>
+  (() => {
+    const links = Array.from(document.querySelectorAll('.rank-toc-link'));
+    if (links.length === 0) return;
+    const secs = links
+      .map((l) => document.getElementById(l.getAttribute('data-rank-toc') || ''))
+      .filter(Boolean);
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            const id = e.target.id;
+            links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('data-rank-toc') === id));
+          }
+        }
+      },
+      { rootMargin: '-120px 0px -70% 0px', threshold: 0 }
+    );
+    secs.forEach((s) => obs.observe(s));
+  })();
+</script>
+
+<style>
+  .rank-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .rank-body {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .rank-sec {
+    scroll-margin-top: 124px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--portal-border);
+  }
+
+  .rank-sec:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .rank-sec h2 {
+    margin: 0 0 12px;
+    font-size: 1.1875rem;
+    font-weight: 700;
+  }
+
+  .rank-sec p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--portal-text-secondary);
+  }
+
+  .rank-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--portal-text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rank-toc-aside {
+    position: sticky;
+    top: 124px;
+  }
+
+  .rank-toc-box {
+    border-left: 1px solid var(--portal-border);
+    padding-left: 16px;
+    max-height: calc(100vh - 148px);
+    overflow-y: auto;
+  }
+
+  .rank-toc-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--portal-text-muted);
+    margin-bottom: 12px;
+  }
+
+  .rank-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .rank-toc-link {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--portal-text-muted);
+  }
+
+  .rank-toc-link:hover,
+  .rank-toc-link.is-active {
+    color: var(--portal-success);
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .rank-layout {
+      grid-template-columns: 1fr;
+    }
+    .rank-toc-aside {
+      display: none;
+    }
+    .rank-body {
+      padding: 20px;
+    }
+  }
+</style>

@@ -1,0 +1,404 @@
+---
+import { AIRPORTS_DATA, BENCHMARK_VERSION } from '../registry/airports-data';
+
+const tocItems = [
+  { id: 'toc-summary', label: '结论表' },
+  { id: 'toc-briefs', label: '逐家简评' },
+  { id: 'toc-tiers', label: '价格档位' },
+  { id: 'toc-stable', label: '稳定机场' },
+  { id: 'toc-cheap', label: '便宜机场' },
+  { id: 'toc-iepl', label: '专线机场' },
+  { id: 'toc-ai', label: 'AI机场' },
+  { id: 'toc-streaming', label: '流媒体机场' },
+  { id: 'toc-beginner', label: '新手机场' },
+  { id: 'toc-more', label: '更多细分' },
+  { id: 'toc-match', label: '对号入座' },
+  { id: 'toc-budget', label: '预算' },
+  { id: 'toc-five-things', label: '五件事' },
+  { id: 'toc-switch', label: '换机场' },
+  { id: 'toc-order', label: '推荐顺序' },
+  { id: 'toc-all', label: '全部一览' },
+  { id: 'toc-four-steps', label: '上手四步' },
+  { id: 'toc-security', label: '安全' },
+  { id: 'toc-troubleshoot', label: '故障对照' },
+  { id: 'toc-changelog', label: '更新记录' },
+  { id: 'toc-faq', label: '常见问题' },
+];
+---
+
+<section class="portal-section" id="home-pillar-guide">
+  <div class="portal-container">
+    <div class="portal-section-head">
+      <div>
+        <h2 class="portal-section-title">2027 机场推荐深度导购全书（含本页目录）</h2>
+        <p class="portal-section-desc">
+          按「结论表 → 逐家简评 → 场景细分 → 避坑与排障」系统拆解 15 家实测专线服务商，点击右侧目录一键直达
+        </p>
+      </div>
+      <span class="portal-badge portal-badge-brand">{BENCHMARK_VERSION} 基准长文</span>
+    </div>
+
+    <div class="portal-guide-layout">
+      <!-- 左侧正文主体 -->
+      <article class="portal-card portal-guide-body">
+        <!-- 1. 结论表 -->
+        <section id="toc-summary" class="guide-sec">
+          <h3>1. 结论表：2027 实测一句话选型速查</h3>
+          <p>如果您不想逐一对比参数，直接看下方按核心诉求浓缩的 6 组结论：所有上榜品牌均通过 2027-01 晚高峰实测、全节点 1x 倍率且不限制设备数。</p>
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>核心诉求</th>
+                  <th>首选服务商</th>
+                  <th>核心亮点与优惠码</th>
+                  <th>直达</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>综合榜首 / 全能主力</strong></td><td>神行加速 (#1)</td><td>IEPL 专线 · ¥96/年或 ¥19.88/月 · 8折码 <code>sx0077</code></td><td><a href="/reviews/shenxing-jiasu/">测评</a></td></tr>
+                <tr><td><strong>稳健老牌 / AI 开发</strong></td><td>大佬云 (#2)</td><td>2024.07 上线 · IEPL 专线 · 月付8折码 <code>dly88</code></td><td><a href="/reviews/dalaoyun/">测评</a></td></tr>
+                <tr><td><strong>影音 4K / 大流量</strong></td><td>榴莲云 (#3)</td><td>140G–800G 档位 · 终身不限时包 · 8折码 <code>ll88</code></td><td><a href="/reviews/liulianyun/">测评</a></td></tr>
+                <tr><td><strong>极低门槛应急备用</strong></td><td>环球梯 (#5)</td><td>¥39 永久 30G 备用包 · 1.2TB 极客版 · 8折码 <code>HQ66</code></td><td><a href="/reviews/huanqiuti/">测评</a></td></tr>
+                <tr><td><strong>全 IPLC 2.5Gbps 极速</strong></td><td>极连云 (#7)</td><td>全 IPLC 纯专线 · 2.5Gbps 带宽 · 原生解锁</td><td><a href="/reviews/jilianyun/">测评</a></td></tr>
+                <tr><td><strong>特色永久包 / 家宽定制</strong></td><td>光速云 (#8)</td><td>¥147 永久 247G · ¥680 静态原生家宽 IP</td><td><a href="/reviews/guangsuyun/">测评</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. 逐家简评 -->
+        <section id="toc-briefs" class="guide-sec">
+          <h3>2. 逐家简评：全库 15 家服务商一句话定位</h3>
+          <ol class="guide-ol">
+            {AIRPORTS_DATA.map((a) => (
+              <li>
+                <strong><a href={`/reviews/${a.slug}/`}>{a.name}</a></strong>（{a.launchDate}，{a.lineType}，月付 ¥{a.monthlyPrice} 起）：{a.summary}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <!-- 3. 价格档位 -->
+        <section id="toc-tiers" class="guide-sec">
+          <h3>3. 价格档位：按月均支出划分 4 大区间</h3>
+          <ul class="guide-ul">
+            <li><strong>¥7–¥10/月（年度保活小包档）</strong>：梯子云 ¥89/年（60G/月）、神行/大佬云/榴莲云/闪电鼠/环球梯/云界线/闪跃 ¥96/年（60G/月）、光速云/飞V/灵动云 ¥99/年（65G–70G/月）。</li>
+            <li><strong>¥15–¥25/月（主力刚需专线档）</strong>：神行加速 ¥19.88、大佬云 ¥19.99、环球梯 ¥19、灵动云/幕光加速 ¥20、榴莲云/闪跃/隐形人 ¥24、极连云/光速云/飞V ¥25。叠加 6–8 折码后首月可低至 ¥15–¥18。</li>
+            <li><strong>¥38–¥75/月（中重度 300G–666G 档）</strong>：适合每日 4K 流媒体、远程会议与高频 AI 编程用户，折合每 GB 单价普遍降至 ¥0.10–¥0.12。</li>
+            <li><strong>¥100–¥680/月（商业 TB 级与独享原生家宽档）</strong>：飞V 1.8TB、WaveNet 浪网 2.0TB，以及光速云/飞V/灵动云/隐形人/梯子云/幕光/浪网提供的 ¥680/月 500G 独享原生公网 IP 定制方案。</li>
+          </ul>
+        </section>
+
+        <!-- 4. 稳定机场 -->
+        <section id="toc-stable" class="guide-sec">
+          <h3>4. 稳定机场：晚高峰抗丢包与长期在线率优先</h3>
+          <p>对于远程开发、跨境电商后台运营、Zoom/Teams 跨国视频会议等对断流零容忍的场景，“稳定”远比“便宜几块钱”更重要。衡量一家机场是否真正稳定，不能只看白天空闲时段的测速，而要看 <strong>20:00–23:00 晚高峰三网丢包率、跨省运营商兼容性以及历史连续在线记录</strong>。</p>
+          <p>在 2027-01 实测中，<strong>大佬云</strong>（2024年7月上线，深港/沪日 IEPL）、<strong>云界线</strong>（2024年4月上线，全线 IEPL）、<strong>飞V</strong>（2024年3月上线，IEPL + BGP Anycast 多线调度）、<strong>极连云</strong>（2024年10月上线，全 IPLC 2.5Gbps 专线）以及综合榜首 <strong>神行加速</strong> 均保持了极高的晚高峰在线率与低抖动表现。建议重度办公用户在此基础上额外搭配一份不限时按量备用包，彻底消除单点维护带来的断网风险。</p>
+        </section>
+
+        <!-- 5. 便宜机场 -->
+        <section id="toc-cheap" class="guide-sec">
+          <h3>5. 便宜机场：拒绝跑路诱饵的高性价比之选</h3>
+          <p>很多新手搜索“便宜机场”时，极易掉入“49 元包年无限流量”或“9.9 元公网直连”的陷阱——这类站点看似便宜，实则晚高峰根本打不开网页，甚至上线不到三个月即卷款跑路。真正值得买的便宜机场，是在 <strong>正规 IEPL/IPLC 专线 + 1x 倍率透明计费</strong> 的前提下，把入门门槛压到最低。</p>
+          <p>按 2027 实测账单核算：年度保活门槛最低首选 <strong>梯子云 ¥89/年</strong>（折合 ¥7.42/月，60GB/月）；其次是 <strong>神行加速、大佬云、榴莲云、闪电鼠、环球梯、云界线、闪跃</strong> 的 <strong>¥96/年</strong>（折合 ¥8/月，60GB/月）特惠小包；若只需应急备胎，<strong>环球梯 ¥39 永久 30G 包</strong> 与 <strong>云界线 ¥48.88 50G 包</strong> 成本最低；月付叠券则首选 <strong>幕光加速（mm88 8折后 ¥16）</strong> 与 <strong>WaveNet 浪网（lw888 6折首月 ¥18）</strong>。</p>
+        </section>
+
+        <!-- 6. 专线机场 -->
+        <section id="toc-iepl" class="guide-sec">
+          <h3>6. 专线机场：IEPL 与全 IPLC 纯专线梯队</h3>
+          <p>普通公网中转机场在高峰期或特殊节点时期，数据包仍需经过拥堵的公网国际出口，极易遭遇运营商 QoS 限速与高丢包；而 <strong>IEPL（国际以太网专线）</strong> 与 <strong>IPLC（国际私有租用线路）</strong> 属于运营商级点对点内网传输通道，天然绕开公网拥堵点，延迟更低且抗干扰能力显著更强。</p>
+          <p>本站纳管的 15 家服务商全部采用专线级架构：其中 <strong>极连云</strong>（最高 2.5Gbps）与 <strong>闪跃</strong>（双档年付）主打全 IPLC 纯专线；<strong>神行加速、大佬云、榴莲云、闪电鼠、环球梯、云界线、光速云、飞V、梯子云</strong> 采用高冗余 IEPL 跨境专线；<strong>灵动云、隐形人、幕光加速、WaveNet 浪网</strong> 则结合 BGP 多线智能调度与纯专线出口，确保电信、联通、移动三网用户均能就近低延迟接入。</p>
+        </section>
+
+        <!-- 7. AI机场 -->
+        <section id="toc-ai" class="guide-sec">
+          <h3>7. AI 机场：ChatGPT / Claude / Gemini 原生纯净解锁</h3>
+          <p>2027 年使用 ChatGPT Plus、Claude Pro、Google Gemini 与 Cursor 等 AI 生产力工具，最大的痛点已不再是网速，而是 <strong>出口 IP 污染导致的降智、频繁弹窗验证甚至账号风控封禁</strong>。普通脏机房 IP 或中国香港节点会直接触发 OpenAI 与 Anthropic 的地区拦截。</p>
+          <p>实测推荐首选 <strong>神行加速、大佬云、极连云、光速云</strong> 的日本、新加坡与美国原生商宽落地节点，并在客户端策略组中手动固定单一国家节点（切勿开启自动测速切换）。若您运营高价值 Claude/ChatGPT 团队账号或跨境电商独立站，可直接升级 <strong>光速云 / 飞V / 浪网 ¥680/月 独享静态原生家宽 IP</strong>。更多实战配置与防封教程请见 <a href="/ai-network/">AI 上网频道</a>。</p>
+        </section>
+
+        <!-- 8. 流媒体机场 -->
+        <section id="toc-streaming" class="guide-sec">
+          <h3>8. 流媒体机场：4K/8K Netflix、YouTube 与 TikTok 解锁</h3>
+          <p>流媒体重度用户除了要求节点具备原生地区解锁（如港台新日美 Netflix、Disney+、YouTube Premium 与 TikTok）外，更需要关注 <strong>单月大流量配额、全节点 1x 倍率与晚高峰单线程带宽</strong>——播放一部 2 小时的 4K HDR 电影大约消耗 12–18GB 流量，小流量包很快就会见底。</p>
+          <p>本库中流媒体表现最突出的四家分别是：<strong>榴莲云</strong>（大黑刺 800GB/月，叠加 8 折券 <code>ll88</code> 后单价极低）、<strong>极连云</strong>（全 IPLC 最高 2.5Gbps 带宽，原生 IP 稳定解锁 TikTok 与各大流媒体）、<strong>WaveNet 浪网</strong>（商业版高达 2.0TB/月）与 <strong>飞V</strong>（商业方案 1.8TB/月，全档位不限速）。</p>
+        </section>
+
+        <!-- 9. 新手机场 -->
+        <section id="toc-beginner" class="guide-sec">
+          <h3>9. 新手机场：自研客户端与 iOS 识别码免折腾方案</h3>
+          <p>对于从未接触过 Clash 配置文件或 YAML 规则的新手而言，繁琐的客户端导入与分流设置往往是最大的劝退门槛。选择同时提供 <strong>官方自研客户端（一键登录）+ 通用订阅</strong> 的服务商，可以做到 1 分钟开箱即用，且未来进阶时也能无缝迁移至 Clash Verge Rev 或 Shadowrocket。</p>
+          <p>本站支持自研客户端与 iOS 专属识别码快速接入的品牌包括：<strong>神行加速（sxjs）</strong>、<strong>大佬云（dly）</strong>、<strong>榴莲云（lly）</strong>、<strong>闪电鼠（sds）</strong>、<strong>环球梯（hqt）</strong>、<strong>云界线（yjx）</strong>、<strong>幕光加速（mgjs）</strong> 与 <strong>WaveNet 浪网（lw3）</strong>，全部支持支付宝/微信结算且不限制设备数量。</p>
+        </section>
+
+        <!-- 10. 更多细分 -->
+        <section id="toc-more" class="guide-sec">
+          <h3>10. 更多细分：按量不限时包与独享静态公网 IP</h3>
+          <p>除了常规按月重置的周期套餐外，越来越多用户需要“一次购买、流量永不过期”的不限时按量包作为低频主力或应急备胎。目前本库共有 7 家提供不限时/长效按量包：<strong>光速云</strong>（¥147 一次性 247GB 永久 C 套餐，全节点 1x）、<strong>环球梯</strong>（¥39 永久 30GB 备用包 / ¥688 1TB 长效包）、<strong>云界线</strong>（50G ¥48.88 / 100G ¥98.88 / 200G ¥199 / 500G ¥499）、<strong>神行加速</strong>（100G ¥99 / 333G ¥298 / 555G ¥489）、<strong>榴莲云</strong>（100G ¥99 / 500G ¥498）、<strong>闪电鼠</strong>（200G ¥198 / 500G ¥468）与 <strong>大佬云</strong>（200G ¥268 / 500G ¥498）。</p>
+        </section>
+
+        <!-- 11. 对号入座 -->
+        <section id="toc-match" class="guide-sec">
+          <h3>11. 对号入座：4 类典型人群直接抄作业</h3>
+          <ul class="guide-ul">
+            <li><strong>大学生 / 轻度查资料</strong>：梯子云 ¥89/年 或 神行/环球梯 ¥96/年（60GB/月）。</li>
+            <li><strong>程序员 / AI 办公主力</strong>：神行加速或大佬云 ¥19.88–¥25/月主力档 + 环球梯 ¥39 永久备用包。</li>
+            <li><strong>4K 追剧 / 家庭软路由</strong>：榴莲云 260G–800G 档 或 极连云 2.5Gbps IPLC 专线。</li>
+            <li><strong>跨境电商 / 团队独享</strong>：光速云 / 飞V / 浪网 ¥680/月 独享静态原生公网 IP。</li>
+          </ul>
+        </section>
+
+        <!-- 12. 预算 -->
+        <section id="toc-budget" class="guide-sec">
+          <h3>12. 预算规划：如何用真实每 GB 单价控制成本</h3>
+          <p>科学的跨境网络预算规划应当遵循<strong>“先用 8 折月付券测试 30 天 → 核实本地三网晚高峰表现与实际月均消耗 → 再决定续月付还是转年付”</strong>的理性节奏。切忌因为年付折扣诱人而在未实测前盲目充值多年套餐，更不要为了贪便宜去买流量远超自身需求的超大包导致月底清零浪费。</p>
+          <p>您可以使用本站 <a href="/tools/">年付折算与每 GB 单价计算器</a>，将套餐总价、周期月数、每月流量与常用节点倍率代入核算。2027 年正规 IEPL/IPLC 专线的健康单价区间为 <strong>¥0.08–¥0.18/GB</strong>，低于 ¥0.03/GB 的站点请务必提高警惕。</p>
+        </section>
+
+        <!-- 13. 五件事 -->
+        <section id="toc-five-things" class="guide-sec">
+          <h3>13. 下单前必看的五件事</h3>
+          <ol class="guide-ol">
+            <li>确认是否为 <strong>1x 倍率计费</strong>，警惕表面大流量实则 3x–5x 扣费的虚标站。</li>
+            <li>确认 <strong>设备数限制</strong>（本站 15 家均不限制设备数，手机电脑平板可同用）。</li>
+            <li>结算前核对 <strong>有效优惠码</strong>（如 <code>sx0077</code>、<code>dly88</code>、<code>lw888</code>），切勿原价下单。</li>
+            <li>检查 <strong>客户端兼容性</strong>（是否同时提供通用 Clash/Sing-box 订阅与自研客户端）。</li>
+            <li>坚持 <strong>拒绝“永久无限流量”</strong>，任何违背物理带宽成本的承诺都是跑路高危信号。</li>
+          </ol>
+        </section>
+
+        <!-- 14. 换机场 -->
+        <section id="toc-switch" class="guide-sec">
+          <h3>14. 什么时候该果断换机场？</h3>
+          <p>机场行业上游线路与运营状态处于动态变化中，即便是曾经知名的老牌大站（如 2026 年初停运的 DlerCloud）也存在停服风险。若您当前使用的机场出现以下任一信号，建议立即止损并迁移至本站稳健专线名单：第一，晚高峰 20:00–23:00 频繁断流、丢包严重，连 1080P 视频都卡顿缓冲；第二，ChatGPT/Claude 反复地区拦截或弹出人机验证且切换节点无效；第三，工单超过 72 小时无人工回复、官方群禁言或官网域名频繁失联；第四，突然推出异常低价的“买一年送两年”清仓大促。换站前可先查阅 <a href="/vs/">15 组双边对决 PK</a> 与 <a href="/alerts/">跑路预警名单</a>。</p>
+        </section>
+
+        <!-- 15. 推荐顺序 -->
+        <section id="toc-order" class="guide-sec">
+          <h3>15. 为什么是这个推荐顺序？</h3>
+          <p>本站排名完全基于公开可复核的 <a href="/methodology/">E-E-A-T 评测方法论</a> 与 10 分制加权体系：<strong>晚高峰专线稳定性与吞吐占 35%</strong>、<strong>AI 与流媒体原生解锁占 25%</strong>、<strong>真实每 GB 单价与套餐灵活性占 20%</strong>、<strong>风控安全与工单服务占 20%</strong>。神行加速 (#1) 与大佬云 (#2) 凭借全线 IEPL 专线、极低入门门槛（¥96/年与 ¥19.88/月起）、8 折券与不限时流量包全覆盖位居冠亚军；榴莲云、闪电鼠、环球梯、云界线、极连云与光速云紧随其后，各自在大流量影音、全 IPLC 2.5Gbps 带宽与永久备用包上具备鲜明优势。</p>
+        </section>
+
+        <!-- 16. 全部一览 -->
+        <section id="toc-all" class="guide-sec">
+          <h3>16. 全部一览：快速跳转站内核心聚合页</h3>
+          <p>您可以通过上方 <a href="#ranking-ledger">15 家交互排行总表</a> 按梯队、价格与不限时包实时筛选，或直接访问 <a href="/recommend/">推荐清单</a>、<a href="/ranking/">完整排行</a>、<a href="/value/">性价比机场</a>、<a href="/coupons/">优惠码汇总</a> 与 <a href="/alerts/">跑路预警专题</a>。</p>
+        </section>
+
+        <!-- 17. 上手四步 -->
+        <section id="toc-four-steps" class="guide-sec">
+          <h3>17. 新手上手四步法（3 分钟完成配置）</h3>
+          <ol class="guide-ol">
+            <li><strong>选站注册</strong>：通过本站 302 安全直达链接注册并叠加核验优惠码选购月付或年付小包。</li>
+            <li><strong>安装客户端</strong>：按系统前往 <a href="/tutorials/">使用教程</a> 下载官方版 Clash Verge Rev / Shadowrocket / FlClash。</li>
+            <li><strong>导入订阅</strong>：在服务商仪表盘一键复制订阅链接导入客户端，开启「规则模式（Rule）」。</li>
+            <li><strong>验证分流</strong>：打开 <a href="/tools/">实用工具箱</a> 中的 IP.skk.moe 确认国内直连、海外走专线即大功告成。</li>
+          </ol>
+        </section>
+
+        <!-- 18. 安全 -->
+        <section id="toc-security" class="guide-sec">
+          <h3>18. 订阅安全与隐私保护红线</h3>
+          <p>切勿将个人订阅链接粘贴至来源不明的公共在线转换网站以防 Token 泄露；优先使用开源透明的 Mihomo / sing-box 内核客户端；访问高敏感 AI 或金融后台时，开启 Fake-IP 与加密 DoH 防止本地 DNS 泄漏。</p>
+        </section>
+
+        <!-- 19. 故障对照 -->
+        <section id="toc-troubleshoot" class="guide-sec">
+          <h3>19. 常见故障快速对照表</h3>
+          <ul class="guide-ul">
+            <li><strong>订阅更新失败</strong>：先关闭旧代理开关再点击刷新，详见 <a href="/article/troubleshooting/subscription-update-failed/">订阅排障手册</a>。</li>
+            <li><strong>全部节点超时</strong>：检查系统时间误差是否超过 1 分钟，详见 <a href="/article/troubleshooting/all-nodes-timeout-fix/">Timeout 修复指南</a>。</li>
+            <li><strong>ChatGPT 地区报错</strong>：切出香港节点改用日本/美国原生节点并清 Cookie，详见 <a href="/article/troubleshooting/chatgpt-claude-access-denied/">AI 报错修复</a>。</li>
+            <li><strong>终端 Git/Docker 不走代理</strong>：安装服务模式并开启 TUN 虚拟网卡，详见 <a href="/article/troubleshooting/terminal-git-docker-proxy-fail/">终端代理修复</a>。</li>
+          </ul>
+        </section>
+
+        <!-- 20. 更新记录 -->
+        <section id="toc-changelog" class="guide-sec">
+          <h3>20. 更新记录</h3>
+          <ul class="guide-ul portal-num">
+            <li><strong>2027-01-15</strong>：完成 15 家主力专线服务商全量资费表、iOS 识别码与 302 跳转通道核验；上线 15 组 VS 双边对决与 40 篇 3000 字级深度教程百科。</li>
+            <li><strong>2027-01-10</strong>：更新 2027-01 晚高峰（20:00–23:00）三网电信/联通/移动实测吞吐数据与 AI 纯净度评分。</li>
+            <li><strong>2027-01-01</strong>：发布 2027 年度 E-E-A-T 评测方法论与跑路风控 5 大红线自检标准。</li>
+          </ul>
+        </section>
+
+        <!-- 21. 常见问题 -->
+        <section id="toc-faq" class="guide-sec">
+          <h3>21. 常见问题（FAQ）</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+            <div class="portal-card-muted">
+              <strong style="display: block; margin-bottom: 4px;">Q：新手第一次买选月付还是年付？</strong>
+              <span style="font-size: 0.8125rem; color: var(--portal-text-secondary);">建议优先用 8 折月付券（如 sx0077、dly88）实测 1 个月，或直接入 ¥89–¥96/年的低门槛年度保活包试水。</span>
+            </div>
+            <div class="portal-card-muted">
+              <strong style="display: block; margin-bottom: 4px;">Q：不限设备数真的可以手机电脑一起用吗？</strong>
+              <span style="font-size: 0.8125rem; color: var(--portal-text-secondary);">可以。本站 15 家服务商均不限制设备安装与同时在线数量，家庭多端同步完全合规。</span>
+            </div>
+            <div class="portal-card-muted">
+              <strong style="display: block; margin-bottom: 4px;">Q：如何防止看国内网站消耗机场流量？</strong>
+              <span style="font-size: 0.8125rem; color: var(--portal-text-secondary);">客户端务必选择「规则模式（Rule）」而非「全局模式（Global）」，国内流量会自动直连不计费。</span>
+            </div>
+            <div class="portal-card-muted">
+              <strong style="display: block; margin-bottom: 4px;">Q：优惠码显示无效怎么办？</strong>
+              <span style="font-size: 0.8125rem; color: var(--portal-text-secondary);">请核对是否满足周期要求（如 dly88、sd88 仅限月付；年付特惠小包通常不叠加折扣），或前往优惠码频道查看最新核验码。</span>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <!-- 右侧吸顶「本页目录」导航栏 -->
+      <aside class="portal-toc-aside" aria-label="本页目录">
+        <div class="portal-toc-box">
+          <div class="portal-toc-title">本页目录</div>
+          <nav>
+            <ul class="portal-toc-list">
+              {tocItems.map((item, i) => (
+                <li>
+                  <a href={`#${item.id}`} class:list={['portal-toc-link', { 'is-active': i === 0 }]} data-toc-id={item.id}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const links = Array.from(document.querySelectorAll('.portal-toc-link'));
+    if (links.length === 0) return;
+
+    const sections = links
+      .map((l) => document.getElementById(l.getAttribute('data-toc-id') || ''))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            links.forEach((l) => {
+              l.classList.toggle('is-active', l.getAttribute('data-toc-id') === id);
+            });
+          }
+        }
+      },
+      { rootMargin: '-120px 0px -70% 0px', threshold: 0 }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+  })();
+</script>
+
+<style>
+  .portal-guide-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .portal-guide-body {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .guide-sec {
+    scroll-margin-top: 124px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--portal-border);
+  }
+
+  .guide-sec:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .guide-sec h3 {
+    margin: 0 0 10px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--portal-text);
+  }
+
+  .guide-sec p {
+    margin: 0 0 10px;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--portal-text-secondary);
+  }
+
+  .guide-ul,
+  .guide-ol {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--portal-text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .portal-toc-aside {
+    position: sticky;
+    top: 124px;
+  }
+
+  .portal-toc-box {
+    border-left: 1px solid var(--portal-border);
+    padding-left: 16px;
+    max-height: calc(100vh - 148px);
+    overflow-y: auto;
+  }
+
+  .portal-toc-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--portal-text-muted);
+    margin-bottom: 12px;
+  }
+
+  .portal-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .portal-toc-link {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--portal-text-muted);
+    transition: color 0.15s ease;
+  }
+
+  .portal-toc-link:hover,
+  .portal-toc-link.is-active {
+    color: var(--portal-brand);
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .portal-guide-layout {
+      grid-template-columns: 1fr;
+    }
+    .portal-toc-aside {
+      display: none;
+    }
+    .portal-guide-body {
+      padding: 20px;
+    }
+  }
+</style>

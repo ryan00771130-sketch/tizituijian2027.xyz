@@ -1,0 +1,588 @@
+---
+import { AIRPORTS_DATA, BENCHMARK_VERSION, BENCHMARK_TOTAL_PROVIDERS } from '../registry/airports-data';
+import { KNOWLEDGE_ARTICLES, CATEGORY_META } from '../registry/knowledge-articles';
+
+interface NavItem {
+  label: string;
+  href: string;
+  badge?: string;
+}
+
+const primaryNav: NavItem[] = [
+  { label: '推荐清单', href: '/recommend/' },
+  { label: '机场排行', href: '/ranking/' },
+  { label: '性价比机场', href: '/value/' },
+  { label: '机场测评', href: '/reviews/' },
+  { label: '优惠码', href: '/coupons/' },
+  { label: '跑路预警', href: '/alerts/', badge: '风控' },
+];
+
+const secondaryNav: NavItem[] = [
+  { label: 'AI 上网', href: '/ai-network/' },
+  { label: '客户端', href: '/clients/' },
+  { label: '使用教程', href: '/tutorials/' },
+  { label: '故障排查', href: '/troubleshooting/' },
+  { label: '机场百科', href: '/wiki/' },
+  { label: '工具', href: '/tools/' },
+];
+
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(href);
+}
+
+// 为全局 ⌘K 搜索构建轻量索引（零外部依赖）
+const searchIndex = [
+  ...AIRPORTS_DATA.map((item) => ({
+    type: '服务商',
+    title: item.name,
+    meta: `${item.lineType} · ¥${item.monthlyPrice}/月${item.couponCode ? ` · 优惠码 ${item.couponCode}` : ''}`,
+    url: `/reviews/${item.slug}/`,
+    keywords: `${item.name} ${item.lineType} ${item.couponCode} ${item.tier} ${item.summary} ${item.aiReady ? 'AI ChatGPT Claude Gemini' : ''}`,
+  })),
+  ...KNOWLEDGE_ARTICLES.map((art) => ({
+    type: CATEGORY_META[art.category].name,
+    title: art.title,
+    meta: art.excerpt,
+    url: `/article/${art.category}/${art.slug}/`,
+    keywords: `${art.title} ${art.excerpt} ${CATEGORY_META[art.category].name}`,
+  })),
+  ...primaryNav.map((nav) => ({
+    type: '主频道',
+    title: nav.label,
+    meta: '核心决策频道',
+    url: nav.href,
+    keywords: `${nav.label} 频道`,
+  })),
+  ...secondaryNav.map((nav) => ({
+    type: '实操频道',
+    title: nav.label,
+    meta: '场景与教程百科',
+    url: nav.href,
+    keywords: `${nav.label} 教程 工具 客户端 百科`,
+  })),
+];
+---
+
+<header class="masthead-root">
+  <!-- 第一层：主报头 (64px) -->
+  <div class="masthead-primary">
+    <div class="portal-container masthead-primary-inner">
+      <a href="/" class="masthead-brand" aria-label="梯子推荐评测门户首页">
+        <span class="masthead-logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="4" fill="#1E3A8A" />
+            <path d="M7 8.5H17M7 12H13.5M7 15.5H17" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square" />
+          </svg>
+        </span>
+        <span class="masthead-brand-text">
+          <span class="masthead-brand-name">梯子推荐</span>
+          <span class="masthead-brand-sub">跨境网络评测基准</span>
+        </span>
+      </a>
+
+      <nav class="masthead-nav-scroll" aria-label="核心决策频道">
+        <ul class="masthead-nav-list">
+          {primaryNav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['masthead-nav-link', { 'is-active': isActive(item.href) }]}
+              >
+                <span>{item.label}</span>
+                {item.badge && (
+                  <span class="masthead-risk-pill">{item.badge}</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <button
+        type="button"
+        id="masthead-search-trigger"
+        class="masthead-search-btn"
+        aria-label="打开全站检索 (Ctrl+K)"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20L16.65 16.65" stroke-linecap="round" />
+        </svg>
+        <span class="masthead-search-placeholder">搜索品牌 / 优惠码 / 教程</span>
+        <kbd class="masthead-kbd">⌘K</kbd>
+      </button>
+    </div>
+  </div>
+
+  <!-- 第二层：场景与实操副导航 (44px) -->
+  <div class="masthead-secondary">
+    <div class="portal-container masthead-secondary-inner">
+      <nav class="masthead-subnav-scroll" aria-label="场景与实操频道">
+        <ul class="masthead-subnav-list">
+          {secondaryNav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['masthead-subnav-link', { 'is-active': isActive(item.href) }]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="masthead-benchmark portal-num" aria-label="评测基准版本">
+        <span class="masthead-benchmark-dot" aria-hidden="true"></span>
+        <span>{BENCHMARK_VERSION} 实测基准 · 纳管 {BENCHMARK_TOTAL_PROVIDERS} 家服务商</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 站内全局检索模态框 -->
+<div
+  id="masthead-search-modal"
+  class="masthead-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="masthead-search-title"
+  hidden
+>
+  <div class="masthead-modal-panel">
+    <div class="masthead-modal-header">
+      <span id="masthead-search-title" class="portal-sr-only">全站检索</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20L16.65 16.65" stroke-linecap="round" />
+      </svg>
+      <input
+        id="masthead-search-input"
+        type="search"
+        class="masthead-modal-input"
+        placeholder="输入服务商名称、优惠码、协议或关键词（如 IEPL、AI、优惠码）..."
+        autocomplete="off"
+      />
+      <button type="button" id="masthead-search-close" class="masthead-modal-esc">ESC</button>
+    </div>
+    <div id="masthead-search-results" class="masthead-modal-results"></div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ searchIndex }}>
+  (() => {
+    const trigger = document.getElementById('masthead-search-trigger');
+    const modal = document.getElementById('masthead-search-modal');
+    const input = document.getElementById('masthead-search-input');
+    const closeBtn = document.getElementById('masthead-search-close');
+    const resultsBox = document.getElementById('masthead-search-results');
+
+    if (!trigger || !modal || !input || !closeBtn || !resultsBox) return;
+
+    function renderResults(query) {
+      const q = query.trim().toLowerCase();
+      const matched = q
+        ? searchIndex.filter((item) => item.keywords.toLowerCase().includes(q))
+        : searchIndex.slice(0, 8);
+
+      if (matched.length === 0) {
+        resultsBox.innerHTML =
+          '<div class="masthead-search-empty">未找到匹配结果，请尝试搜索品牌名（如 TAG、WCloud）或频道名。</div>';
+        return;
+      }
+
+      resultsBox.innerHTML = matched
+        .slice(0, 12)
+        .map(
+          (item) => `
+          <a href="${item.url}" class="masthead-search-item">
+            <div class="masthead-search-item-main">
+              <span class="masthead-search-item-title">${item.title}</span>
+              <span class="masthead-search-item-meta">${item.meta}</span>
+            </div>
+            <span class="masthead-search-item-type">${item.type}</span>
+          </a>`
+        )
+        .join('');
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      renderResults(input.value);
+      setTimeout(() => input.focus(), 10);
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    trigger.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    input.addEventListener('input', () => renderResults(input.value));
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.hidden) openModal();
+        else closeModal();
+      } else if (e.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
+  })();
+</script>
+
+<style>
+  .masthead-root {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: var(--portal-shadow-sm);
+  }
+
+  /* 第一层：主报头 */
+  .masthead-primary {
+    height: var(--masthead-primary-h);
+    background-color: var(--portal-surface);
+    border-bottom: 1px solid var(--portal-border);
+  }
+
+  .masthead-primary-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .masthead-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    color: var(--portal-text);
+  }
+
+  .masthead-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .masthead-brand-name {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--portal-brand);
+  }
+
+  .masthead-brand-sub {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--portal-text-muted);
+    margin-top: 2px;
+  }
+
+  .masthead-nav-scroll,
+  .masthead-subnav-scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .masthead-nav-scroll::-webkit-scrollbar,
+  .masthead-subnav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .masthead-nav-list,
+  .masthead-subnav-list {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+  }
+
+  .masthead-nav-list {
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .masthead-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: var(--portal-radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--portal-text-secondary);
+  }
+
+  .masthead-nav-link:hover {
+    background-color: var(--portal-surface-alt);
+    color: var(--portal-brand);
+  }
+
+  .masthead-nav-link.is-active {
+    background-color: var(--portal-brand-soft);
+    color: var(--portal-brand);
+  }
+
+  .masthead-risk-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    border-radius: 4px;
+    background-color: var(--portal-danger-soft);
+    color: var(--portal-danger);
+    border: 1px solid var(--portal-danger-border);
+  }
+
+  /* 全局检索触发框 */
+  .masthead-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 10px 0 12px;
+    flex-shrink: 0;
+    background-color: var(--portal-bg);
+    border: 1px solid var(--portal-border);
+    border-radius: var(--portal-radius-sm);
+    color: var(--portal-text-muted);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .masthead-search-btn:hover {
+    border-color: var(--portal-brand);
+    color: var(--portal-text);
+  }
+
+  .masthead-search-placeholder {
+    white-space: nowrap;
+  }
+
+  .masthead-kbd {
+    font-family: var(--portal-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    background-color: var(--portal-surface);
+    border: 1px solid var(--portal-border-strong);
+    border-radius: 4px;
+    color: var(--portal-text-secondary);
+  }
+
+  /* 第二层：副导航 */
+  .masthead-secondary {
+    height: var(--masthead-secondary-h);
+    background-color: var(--portal-surface-alt);
+    border-bottom: 1px solid var(--portal-border);
+  }
+
+  .masthead-secondary-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .masthead-subnav-list {
+    gap: 4px;
+  }
+
+  .masthead-subnav-link {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--portal-radius-xs);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--portal-text-secondary);
+  }
+
+  .masthead-subnav-link:hover {
+    background-color: #E2E8F0;
+    color: var(--portal-text);
+  }
+
+  .masthead-subnav-link.is-active {
+    background-color: var(--portal-surface);
+    color: var(--portal-brand);
+    font-weight: 600;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+  }
+
+  .masthead-benchmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--portal-text-muted);
+    white-space: nowrap;
+  }
+
+  .masthead-benchmark-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--portal-success);
+  }
+
+  /* 全局检索模态框 */
+  .masthead-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 80px 16px 24px;
+  }
+
+  .masthead-modal-backdrop[hidden] {
+    display: none;
+  }
+
+  .masthead-modal-panel {
+    width: 100%;
+    max-width: 600px;
+    background-color: var(--portal-surface);
+    border: 1px solid var(--portal-border);
+    border-radius: var(--portal-radius);
+    box-shadow: var(--portal-shadow-modal);
+    overflow: hidden;
+  }
+
+  .masthead-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--portal-border);
+  }
+
+  .masthead-modal-input {
+    flex: 1 1 auto;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.9375rem;
+    color: var(--portal-text);
+  }
+
+  .masthead-modal-esc {
+    padding: 2px 7px;
+    font-family: var(--portal-font-mono);
+    font-size: 0.75rem;
+    background-color: var(--portal-surface-alt);
+    border: 1px solid var(--portal-border);
+    border-radius: 4px;
+    color: var(--portal-text-muted);
+    cursor: pointer;
+  }
+
+  .masthead-modal-results {
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  :global(.masthead-search-item) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--portal-radius-sm);
+    color: var(--portal-text);
+  }
+
+  :global(.masthead-search-item:hover) {
+    background-color: var(--portal-surface-alt);
+  }
+
+  :global(.masthead-search-item-main) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  :global(.masthead-search-item-title) {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--portal-text);
+  }
+
+  :global(.masthead-search-item-meta) {
+    font-size: 0.75rem;
+    color: var(--portal-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.masthead-search-item-type) {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: var(--portal-brand-soft);
+    color: var(--portal-brand);
+  }
+
+  :global(.masthead-search-empty) {
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--portal-text-muted);
+  }
+
+  /* 移动端平滑横滑适配 */
+  @media (max-width: 960px) {
+    .masthead-nav-list {
+      justify-content: flex-start;
+    }
+    .masthead-search-placeholder {
+      display: none;
+    }
+    .masthead-benchmark {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .masthead-brand-sub {
+      display: none;
+    }
+    .masthead-primary-inner {
+      gap: 12px;
+    }
+  }
+</style>

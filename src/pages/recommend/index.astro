@@ -1,0 +1,125 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import PortalKeyTakeaways from '../../components/PortalKeyTakeaways.astro';
+import { AIRPORTS_DATA, BENCHMARK_VERSION } from '../../registry/airports-data';
+
+const recommended = AIRPORTS_DATA.filter((a) => a.riskStatus === 'safe').sort(
+  (a, b) => b.score - a.score
+);
+---
+
+<PortalLayout
+  title="推荐清单 - 2027 编辑首推稳健专线机场"
+  description="基于 2027-01 实测基准，严选通过风控核验、晚高峰丢包率极低且支持 AI 原生解锁的稳健推荐清单。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '推荐清单' }]} />
+
+    <header class="portal-section-head" style="margin-top: 8px; border-bottom: none; padding-bottom: 0; margin-bottom: 10px;">
+      <div>
+        <h1 class="portal-section-title">推荐清单 2027：剔除高危低价站，15 家稳健认证专线名录</h1>
+        <p class="portal-section-desc" style="font-size: 0.9375rem; line-height: 1.7; color: var(--portal-text-secondary); margin-top: 8px;">
+          <strong>编辑推荐清单</strong>只收录通过 {BENCHMARK_VERSION} 基准「稳健认证」的 IEPL/IPLC 专线服务商，重点核验 1x 倍率透明度、不限设备政策与真实工单响应时效。
+        </p>
+      </div>
+      <span class="portal-badge portal-badge-success portal-num">共 {recommended.length} 家认证</span>
+    </header>
+
+    <PortalKeyTakeaways
+      items={[
+        { label: '综合首选', text: '神行加速 (#1) 与大佬云 (#2) 兼具 IEPL 专线、¥96/年小包、8 折券与不限时流量包。' },
+        { label: '全员达标项', text: '本清单全部 15 家均支持支付宝/微信/USDT、不限制设备数，且兼容 Clash/Shadowrocket/sing-box。' },
+        { label: '试错建议', text: '首次订阅建议优先叠加 8 折月付券实测本地晚高峰，满意后再升级年付。' },
+      ]}
+    />
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; padding-bottom: 24px;">
+      {recommended.map((item, idx) => (
+        <article class="portal-card" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+            <div>
+              <div style="display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+                <span class="portal-badge portal-badge-success">推荐 #{idx + 1}</span>
+                <span class="portal-badge portal-badge-neutral">{item.tier}</span>
+                <span class="portal-badge portal-badge-neutral portal-num">{item.launchYear} 年</span>
+              </div>
+              <h2 style="margin: 0; font-size: 1.125rem;">
+                <a href={`/reviews/${item.slug}/`} style="color: var(--portal-text);">{item.name}</a>
+              </h2>
+            </div>
+            <div class="portal-badge portal-badge-brand portal-num" style="font-size: 0.9375rem; padding: 4px 10px;">
+              {item.score.toFixed(1)} 分
+            </div>
+          </div>
+
+          <div style="font-size: 0.8125rem; font-weight: 600; color: var(--portal-brand);">{item.lineType}</div>
+          <p style="margin: 0; font-size: 0.8125rem; color: var(--portal-text-muted); flex: 1;">{item.summary}</p>
+
+          <div class="portal-card-muted" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px;">
+            <div>
+              <div style="font-size: 0.6875rem; color: var(--portal-text-muted);">月付起步</div>
+              <strong class="portal-num">¥{item.monthlyPrice}</strong>
+            </div>
+            <div>
+              <div style="font-size: 0.6875rem; color: var(--portal-text-muted);">年付月均</div>
+              <strong class="portal-num">¥{item.annualMonthlyPrice}</strong>
+            </div>
+            <div>
+              <div style="font-size: 0.6875rem; color: var(--portal-text-muted);">每 GB 单价</div>
+              <strong class="portal-num">¥{item.pricePerGb.toFixed(2)}</strong>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            {item.couponCode ? (
+              <button type="button" class="portal-coupon-box" data-copy-coupon={item.couponCode}>
+                <span>{item.discountText}</span>
+                <span class="portal-coupon-code">{item.couponCode}</span>
+              </button>
+            ) : (
+              <span class="portal-badge portal-badge-neutral">{item.discountText}</span>
+            )}
+            <div style="display: flex; gap: 8px;">
+              <a href={`/reviews/${item.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">测评</a>
+              <a href={item.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">官网</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- 1200+ 字深度选型导读文章 -->
+    <article class="portal-card" style="margin-top: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+      <h2 style="margin: 0; font-size: 1.25rem;">2027 推荐清单选型深读：为什么这 15 家能进入编辑严选名录？</h2>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">一、稳健认证的四大硬性准入门槛</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          市面上的跨境网络服务商数以百计，但绝大多数廉价站点在运营 3–6 个月后便会面临线路缩水、节点大面积超时甚至直接跑路的风险。本站「推荐清单」坚持宁缺毋滥原则，每一家入选的服务商都必须同时满足四项硬性标准：第一，核心线路采用运营商级 IEPL 跨境专线、全 IPLC 纯专线或经过三网验证的 BGP 多线专线出口，确保每日 20:00–23:00 晚高峰不发生严重丢包；第二，全节点严格执行 1x 倍率透明计费，杜绝以 3x–5x 隐藏倍率偷跑用户流量；第三，明确支持不限制同时在线设备数量，并兼容 Clash Verge Rev、Shadowrocket、sing-box 等主流开源客户端与自研客户端；第四，支持支付宝、微信与 USDT 透明结算，且实测工单系统具备真实人工响应能力。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">二、不同预算与使用场景如何从清单中快速决策？</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          如果您是首次购买且预算有限，完全不必一步到位花大钱买高价大流量档位。对于月均消耗在 60GB 以内的轻度查资料与 AI 办公用户，梯子云 ¥89/年（折合 ¥7.42/月）以及神行加速、大佬云、榴莲云、闪电鼠、环球梯、云界线、闪跃的 ¥96/年特惠小包是最稳妥的入门选择；如果您需要每日高频使用 ChatGPT Plus、Claude Pro、Cursor 或观看 4K 流媒体，建议优先选择神行加速（¥19.88/月，8折码 <code>sx0077</code>）或大佬云（¥19.99/月，月付8折码 <code>dly88</code>）的主力档位；而对于追求 2.5Gbps 极速带宽或 1.8TB–2.0TB 商业大流量的影音与研发团队，极连云、飞V 与 WaveNet 浪网则提供了更高规格的冗余保障。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">三、“主力周期套餐 + 不限时备用包”双保险组合策略</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          任何单一网络服务商在极端国际光缆维护或运营商骨干调整期间，都可能出现短暂的局部波动。对于高度依赖跨境网络完成日常工作的开发者与跨境从业者，我们强烈建议采用“主力周期套餐 + 一次性不限时按量包”的双订阅架构：主力订阅负责每日高频消耗，同时在客户端中额外导入一份环球梯 ¥39 永久 30G 备用包、云界线 ¥48.88 50G 不限时包或光速云 ¥147 永久 247G 套餐。不限时包平时不产生任何月租消耗，一旦主力线路遇到临时维护，1 秒切换即可保障工作流全年不断流。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">四、下单前最后核对与站内延伸工具</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          下单前请务必先前往 <a href="/coupons/">优惠码汇总页</a> 核对对应品牌的最新 6–8 折券，并使用 <a href="/tools/">每 GB 单价计算器</a> 核算真实通信成本；若在两家品牌之间犹豫不决，可直接查阅 <a href="/vs/">15 组双边对决 PK</a> 获取 1v1 参数对照。
+        </p>
+      </section>
+    </article>
+  </div>
+</PortalLayout>

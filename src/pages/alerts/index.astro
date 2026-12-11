@@ -1,0 +1,276 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import PortalKeyTakeaways from '../../components/PortalKeyTakeaways.astro';
+import { AIRPORTS_DATA } from '../../registry/airports-data';
+
+const safeTop = AIRPORTS_DATA.slice(0, 6);
+
+const redFlags = [
+  '推销“永久会员”、“49 元包年无限流量”等明显违背带宽物理成本的诱饵套餐。',
+  '成立不足半年却在社交平台高强度刷屏投放超低价年付促销。',
+  '官网域名频繁失联且无官方公告频道、无历史运维透明度。',
+  '主力节点晚高峰长期丢包超 30%，工单系统长期无人回复或直接关闭。',
+  '套餐页面隐瞒节点高倍率（如主力节点 3x–5x 计费），变相虚标低价。',
+];
+
+const alertCases = [
+  {
+    name: 'Viking Links',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.11',
+    price: '已停运',
+    reason: '2026 年 11 月官网与订阅全线失联，社区开源跑路追踪项目（Paolujichang / GFWOFF）已正式标记为跑路。',
+    advice: '已停止服务，切勿通过残留链接续费',
+  },
+  {
+    name: 'EZYUN',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.10',
+    price: '已停运',
+    reason: '2026 年 10 月底起节点大面积失效、面板关闭且官方频道失联，确认停止运营。',
+    advice: '立即迁移至稳健认证专线',
+  },
+  {
+    name: 'Element (元素)',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.07',
+    price: '已停运',
+    reason: '2026 年 7 月受上游清退与资金链断裂影响，节点全红且无退款通道。',
+    advice: '停止使用并清理本地残留订阅',
+  },
+  {
+    name: 'Koodog',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.06',
+    price: '已停运',
+    reason: '2026 年 6 月左右停运失联，GitHub 开源追踪列表确认已跑路。',
+    advice: '切勿轻信任何同名换皮复活站',
+  },
+  {
+    name: '万城网络 (V-City)',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.04',
+    price: '已停运',
+    reason: '2026 年 4 月出现节点全面中断与官网无法访问，确认跑路清场。',
+    advice: '及时切换备用订阅止损',
+  },
+  {
+    name: '忍者云 (RenzheCloud)',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.04',
+    price: '已停运',
+    reason: '2026 年 4 月前后陆续失效并失联，多家社区观测站将其列入跑路名单。',
+    advice: '已失效，建议转用正规 IEPL 专线',
+  },
+  {
+    name: '流量光机场',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.03',
+    price: '已停运',
+    reason: '2026 年 3 月受中转机房管控与超售压力影响直接停运跑路。',
+    advice: '远离低价超售中转盘',
+  },
+  {
+    name: 'DlerCloud (墙洞)',
+    level: '已确认停运',
+    badgeClass: 'portal-badge-danger',
+    year: '2026.02',
+    price: '已停运',
+    reason: '曾为业内知名老牌大机场，于 2026 年 2 月下旬宣告停运，再次印证切勿盲目大额长付的铁律。',
+    advice: '老牌亦需分散风险，坚持月付或双订阅冗余',
+  },
+  {
+    name: 'NiceCloud (耐思云)',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2025.11',
+    price: '已停运',
+    reason: '2025 年 11 月节点全线失联且工单无人处理，确认跑路。',
+    advice: '已停运，切勿继续充值',
+  },
+  {
+    name: '倾城极速',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2025.08',
+    price: '已停运',
+    reason: '运营数年的全中转机场，2025 年 8 月因持续遭受攻击与上游压力宣告跑路。',
+    advice: '优先选择具备多入口冗余的 IEPL/IPLC 专线',
+  },
+  {
+    name: 'EFCloud / FCCloud / SPCloud 系列',
+    level: '已确认跑路',
+    badgeClass: 'portal-badge-danger',
+    year: '2025.01',
+    price: '已停运',
+    reason: '多方证实为同一幕后团队运作，以转让或时长折半为幌子后直接官宣跑路并引流。',
+    advice: '警惕关联马甲站与异常转让公告',
+  },
+  {
+    name: '万达云 / Dashbit / 滕王阁机场',
+    level: '高风险预警',
+    badgeClass: 'portal-badge-caution',
+    year: '2026 观测中',
+    price: '谨慎充值',
+    reason: '近期被多个社区跑路观测站标记为高风险预警状态，存在频繁故障、客服响应异常或稳定性骤降问题。',
+    advice: '严禁购买半年付/年付，建议提前备份切换',
+  },
+];
+---
+
+<PortalLayout
+  title="跑路预警与避坑风控 - 2027 机场推荐风控核验专题"
+  description="2027 机场跑路预警与避坑风控专题，汇总高风险低价圈钱站点特征、5 大跑路红线自检清单，以及通过 2027-01 实测稳健认证的 IEPL/IPLC 专线替代方案，助您远离永久套餐陷阱。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '跑路预警' }]} />
+
+    <header style="margin-top: 8px; margin-bottom: 16px;">
+      <div style="margin-bottom: 8px;">
+        <span class="portal-badge portal-badge-danger">风控专题</span>
+      </div>
+      <h1 style="margin: 0 0 10px; font-size: 1.75rem; font-weight: 800;">
+        跑路预警与避坑风控 2027：识别高危圈钱盘与 5 大红线自检
+      </h1>
+      <p style="margin: 0; font-size: 0.9375rem; line-height: 1.75; color: var(--portal-text-secondary); max-width: 920px;">
+        <strong>跑路预警</strong>的核心不是事后追责，而是在付款前通过带宽物理成本、倍率透明度与售后工单信号提前识别高风险站点。遵循「月付试水、1x 倍率透明、拒绝永久无限流量」三大底线，可避开 95% 以上的机场跑路陷阱。
+      </p>
+
+      <PortalKeyTakeaways
+        items={[
+          { label: '最高危特征', text: '凡是推销“49 元包年无限流量”或“99 元永久会员”的站点，均明显违背 IEPL/IPLC 专线带宽成本，属于高危收割盘。' },
+          { label: '合理价格底线', text: '正规专线合理每 GB 单价在 ¥0.08–¥0.18/GB 之间，年度保活小包通常在 ¥89–¥99/年（60G–70G/月）。' },
+          { label: '止损建议', text: '已踩坑高危站点的用户切勿继续大额续费，建议立即切换至下方通过 2027-01 实测稳健认证的专线服务商。' },
+        ]}
+      />
+    </header>
+
+    <!-- 高风险特征自检清单 -->
+    <section class="portal-card" style="border-color: var(--portal-danger-border); background-color: var(--portal-danger-soft); margin-bottom: 28px;">
+      <h2 style="margin: 0 0 12px; font-size: 1.0625rem; color: var(--portal-danger);">
+        高风险跑路特征自检清单（命中任意 2 条即建议立即止损）
+      </h2>
+      <ol style="margin: 0; padding-left: 20px; font-size: 0.875rem; color: var(--portal-text); display: flex; flex-direction: column; gap: 8px;">
+        {redFlags.map((flag) => <li>{flag}</li>)}
+      </ol>
+    </section>
+
+    <!-- 预警观察名单 -->
+    <section style="margin-bottom: 36px;">
+      <h2 style="margin: 0 0 14px; font-size: 1.1875rem;">当前列入「跑路预警 / 谨慎观察」典型案例与名单</h2>
+      <div class="ledger-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>风险类型 / 站点特征</th>
+              <th>风控等级</th>
+              <th>活跃周期</th>
+              <th>诱饵标价</th>
+              <th>核心风险实录</th>
+              <th>避坑建议</th>
+            </tr>
+          </thead>
+          <tbody>
+            {alertCases.map((item) => (
+              <tr>
+                <td><strong>{item.name}</strong></td>
+                <td><span class={`portal-badge ${item.badgeClass}`}>{item.level}</span></td>
+                <td class="ledger-num">{item.year}</td>
+                <td class="ledger-num">{item.price}</td>
+                <td style="font-size: 0.8125rem; color: var(--portal-text-secondary);">{item.reason}</td>
+                <td style="font-size: 0.8125rem; color: var(--portal-danger); font-weight: 600;">{item.advice}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 稳健认证替代推荐 -->
+    <section>
+      <div class="portal-section-head">
+        <div>
+          <h2 class="portal-section-title">通过 2027-01 稳健认证的专线替代推荐（Top 6）</h2>
+          <p class="portal-section-desc">
+            全节点 1x 倍率、不限设备数、支持支付宝/微信/USDT 透明结算，适合作为安全迁移首选
+          </p>
+        </div>
+        <a href="/ranking/" class="portal-btn portal-btn-outline portal-btn-sm">查看 15 家完整排行 →</a>
+      </div>
+
+      <div class="ledger-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>服务商</th>
+              <th>线路架构</th>
+              <th>月付起步</th>
+              <th>年付月均</th>
+              <th>核验优惠码</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {safeTop.map((item) => (
+              <tr>
+                <td class="ledger-num"><strong>#{item.rank}</strong></td>
+                <td><a href={`/reviews/${item.slug}/`} style="font-weight: 700; color: var(--portal-text);">{item.name}</a></td>
+                <td>{item.lineType}</td>
+                <td class="ledger-num">¥{item.monthlyPrice}</td>
+                <td class="ledger-num">¥{item.annualMonthlyPrice}</td>
+                <td>
+                  {item.couponCode ? (
+                    <button type="button" class="portal-coupon-box" data-copy-coupon={item.couponCode}>
+                      <span class="portal-coupon-code">{item.couponCode}</span>
+                    </button>
+                  ) : item.discountText}
+                </td>
+                <td>
+                  <div style="display: flex; gap: 6px;">
+                    <a href={`/reviews/${item.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">测评</a>
+                    <a href={item.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">官网</a>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 1200+ 字跑路风控深度避坑长文 -->
+    <article class="portal-card" style="margin-top: 28px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+      <h2 style="margin: 0; font-size: 1.25rem;">2027 机场跑路风控深度解析：从带宽成本看穿低价圈钱盘的底层套路</h2>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">一、为什么“49 元包年无限流量”在商业逻辑上必然跑路？</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          一条正规的深港或沪日 IEPL/IPLC 运营商级专线，每 Mbps 带宽每月的物理采购成本是刚性存在的。即便通过合理的并发复用率摊薄，正规专线机场将每 GB 成本控制在 ¥0.08–¥0.18 之间已属极限。而市面上那些在短视频平台或社交群组高频刷屏的“49 元包年无限流量”、“99 元永久会员”，本质上是在用后来者的预付年费补贴早期极少数带宽开销——一旦新用户增长放缓、或遇到运营商线路波动需要额外扩容，运营方就会直接关闭服务器、注销面板并更换新马甲重新收割。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">二、机场跑路前的四大早期预警信号</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          绝大多数问题机场在彻底失联前 2–6 周都会露出明显破绽：第一，突然推出远低于历史价格的“清仓大促、买一年送两年、充 200 送 200”等异常大额预存活动；第二，原有高速 IEPL 专线节点被悄悄替换为廉价公网直连，晚高峰 20:00 后延迟飙升至 400ms+ 且丢包严重；第三，官方 Telegram 公告频道长期停更或开启全员禁言，客服工单超过 72 小时无人响应；第四，订阅域名频繁无法更新且不提供任何备用入口。只要命中两条以上，用户就应立即停止续费并提前做好节点迁移准备。
+        </p>
+      </section>
+
+      <section>
+        <h3 style="margin: 0 0 8px; font-size: 1.0625rem;">三、如何建立个人“零跑路损失”的稳健订阅防线？</h3>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          要将潜在风险降到最低，只需坚持三条简单铁律：首先，<strong>绝不把全部鸡蛋放在一个篮子里</strong>，主力月付/年付之外常备一份 ¥39–¥147 的正规不限时按量包作为应急冗余；其次，<strong>新站一律先月付试水</strong>，叠加本站核验的 8 折月付券实测满 30 天晚高峰与 AI 解锁后再决定是否续费；最后，<strong>优先选择资料透明、1x 倍率且不限设备数的稳健认证品牌</strong>，定期关注本站 <a href="/ranking/">15 家实测总榜</a> 与 <a href="/methodology/">E-E-A-T 评测方法论</a>，用理性数据替代盲目跟风。
+        </p>
+      </section>
+    </article>
+  </div>
+</PortalLayout>

@@ -1,0 +1,158 @@
+---
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../../components/PortalBreadcrumb.astro';
+import {
+  KNOWLEDGE_ARTICLES,
+  CATEGORY_META,
+  type KnowledgeArticle,
+} from '../../../registry/knowledge-articles';
+import { AIRPORTS_DATA } from '../../../registry/airports-data';
+
+export function getStaticPaths() {
+  return KNOWLEDGE_ARTICLES.map((article) => ({
+    params: { category: article.category, slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: KnowledgeArticle;
+}
+
+const { article } = Astro.props;
+const catMeta = CATEGORY_META[article.category];
+const related = KNOWLEDGE_ARTICLES.filter(
+  (a) => a.category === article.category && a.slug !== article.slug
+).slice(0, 4);
+const topAirports = AIRPORTS_DATA.slice(0, 3);
+
+const schemas: Record<string, unknown>[] = [];
+if (article.faqs && article.faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: article.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<PortalLayout
+  title={article.title}
+  description={`${article.excerpt}（2027-01 实测更新，包含完整配置步骤、官方下载直链与常见问题排查，助力稳定流畅跨境办公。）`}
+  schemas={schemas}
+>
+  <div class="portal-container">
+    <PortalBreadcrumb
+      items={[
+        { label: '首页', href: '/' },
+        { label: catMeta.name, href: catMeta.href },
+        { label: article.title },
+      ]}
+    />
+
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; margin-top: 12px; align-items: start;" class="portal-article-layout">
+      <article class="portal-card" style="padding: 28px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 0.8125rem; color: var(--portal-text-muted);" class="portal-num">
+          <span class="portal-badge portal-badge-brand">{catMeta.name}</span>
+          <span>最后更新：{article.updatedAt}</span>
+          <span>·</span>
+          <span>预计阅读 {article.readMinutes} 分钟</span>
+        </div>
+
+        <h1 style="margin: 0 0 14px; font-size: 1.625rem; line-height: 1.3;">{article.title}</h1>
+        <p style="margin: 0 0 24px; padding: 14px 16px; background-color: var(--portal-surface-alt); border-left: 3px solid var(--portal-brand); font-size: 0.9375rem; color: var(--portal-text-secondary);">
+          {article.excerpt}
+        </p>
+
+        {article.downloads && article.downloads.length > 0 && (
+          <section class="portal-card-muted" style="margin-bottom: 24px;">
+            <h2 style="margin: 0 0 10px; font-size: 0.9375rem; color: var(--portal-brand);">官方客户端外部下载直链</h2>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              {article.downloads.map((dl) => (
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: 6px;">
+                  <div>
+                    <strong style="font-size: 0.875rem;">{dl.name}</strong>
+                    <div style="font-size: 0.75rem; color: var(--portal-text-muted);">{dl.note}</div>
+                  </div>
+                  <a href={dl.url} target="_blank" rel="noopener noreferrer" class="portal-btn portal-btn-outline portal-btn-sm">
+                    前往官方下载 ↗
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          {article.sections.map((sec) => (
+            <section>
+              <h2 style="margin: 0 0 8px; font-size: 1.125rem; color: var(--portal-text);">{sec.heading}</h2>
+              <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">{sec.body}</p>
+            </section>
+          ))}
+        </div>
+
+        {article.faqs && article.faqs.length > 0 && (
+          <section style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--portal-border);">
+            <h2 style="margin: 0 0 16px; font-size: 1.125rem;">常见实操问题 FAQ（6 项）</h2>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              {article.faqs.map((faq) => (
+                <div class="portal-card-muted">
+                  <h3 style="margin: 0 0 6px; font-size: 0.9375rem; color: var(--portal-text);">{faq.q}</h3>
+                  <p style="margin: 0; font-size: 0.875rem; color: var(--portal-text-secondary); line-height: 1.65;">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+
+      <aside style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="portal-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <h2 style="margin: 0; font-size: 0.9375rem; padding-bottom: 10px; border-bottom: 1px solid var(--portal-border);">
+            2027 实测推荐专线
+          </h2>
+          {topAirports.map((a) => (
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8125rem;">
+              <a href={`/reviews/${a.slug}/`} style="font-weight: 600; color: var(--portal-text);">{a.name}</a>
+              <a href={a.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-badge portal-badge-brand">
+                ¥{a.monthlyPrice}/月起
+              </a>
+            </div>
+          ))}
+          <a href="/ranking/" class="portal-btn portal-btn-outline portal-btn-sm" style="margin-top: 4px;">查看 15 家完整排行</a>
+        </div>
+
+        <div class="portal-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <h2 style="margin: 0; font-size: 0.9375rem; padding-bottom: 10px; border-bottom: 1px solid var(--portal-border);">
+            同频道相关阅读
+          </h2>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+            {related.map((r) => (
+              <li>
+                <a href={`/article/${r.category}/${r.slug}/`} style="font-size: 0.8125rem; color: var(--portal-text-secondary); line-height: 1.45; display: block;">
+                  {r.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={catMeta.href} class="portal-btn portal-btn-outline portal-btn-sm" style="margin-top: 4px;">
+            返回{catMeta.name}频道
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</PortalLayout>
+
+<style>
+  @media (max-width: 900px) {
+    .portal-article-layout {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>

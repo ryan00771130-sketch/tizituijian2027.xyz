@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /go/
+
+# AI / GEO Crawlers (explicitly allowed for AI citation & GEO visibility)
+User-agent: GPTBot
+Allow: /
+Disallow: /go/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /go/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /go/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /go/
+
+Sitemap: https://tizituijian2027.xyz/sitemap.xml

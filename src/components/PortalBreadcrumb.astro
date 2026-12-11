@@ -1,0 +1,84 @@
+---
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const siteOrigin = Astro.site?.origin ?? 'https://tizituijian2027.xyz';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, siteOrigin).toString() } : {}),
+  })),
+};
+---
+
+<nav class="portal-breadcrumb" aria-label="面包屑导航">
+  <ol class="portal-breadcrumb-list">
+    {items.map((item, index) => (
+      <li class="portal-breadcrumb-item">
+        {item.href && index < items.length - 1 ? (
+          <a href={item.href} class="portal-breadcrumb-link">{item.label}</a>
+        ) : (
+          <span class="portal-breadcrumb-current" aria-current="page">{item.label}</span>
+        )}
+        {index < items.length - 1 && (
+          <span class="portal-breadcrumb-sep" aria-hidden="true">/</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<style>
+  .portal-breadcrumb {
+    padding: 16px 0 8px;
+  }
+
+  .portal-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8125rem;
+    color: var(--portal-text-muted);
+  }
+
+  .portal-breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .portal-breadcrumb-link {
+    color: var(--portal-text-muted);
+  }
+
+  .portal-breadcrumb-link:hover {
+    color: var(--portal-brand);
+  }
+
+  .portal-breadcrumb-current {
+    color: var(--portal-text-secondary);
+    font-weight: 600;
+  }
+
+  .portal-breadcrumb-sep {
+    color: var(--portal-border-strong);
+  }
+</style>

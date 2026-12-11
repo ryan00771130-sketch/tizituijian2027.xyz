@@ -1,0 +1,35 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import { CATEGORY_META, getArticlesByCategory } from '../../registry/knowledge-articles';
+
+const meta = CATEGORY_META.tutorials;
+const articles = getArticlesByCategory('tutorials');
+---
+
+<PortalLayout title={`${meta.name} - 订阅导入、分流规则与多端配置实操`} description={meta.description}>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: meta.name }]} />
+    <header class="portal-section-head" style="margin-top: 8px;">
+      <div>
+        <h1 class="portal-section-title">{meta.name} · 从入门到进阶实操</h1>
+        <p class="portal-section-desc">{meta.description}</p>
+      </div>
+    </header>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+      {articles.map((art) => (
+        <article class="portal-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--portal-text-muted);" class="portal-num">
+            <span class="portal-badge portal-badge-brand">{meta.name}</span>
+            <span>更新于 {art.updatedAt} · {art.readMinutes} 分钟阅读</span>
+          </div>
+          <h2 style="margin: 0; font-size: 1.0625rem;">
+            <a href={`/article/${art.category}/${art.slug}/`} style="color: var(--portal-text);">{art.title}</a>
+          </h2>
+          <p style="margin: 0; font-size: 0.8125rem; color: var(--portal-text-secondary); flex: 1;">{art.excerpt}</p>
+          <a href={`/article/${art.category}/${art.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">阅读教程 →</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</PortalLayout>

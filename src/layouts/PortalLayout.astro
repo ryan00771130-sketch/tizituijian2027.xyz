@@ -1,0 +1,78 @@
+---
+import '../styles/portal-base.css';
+import SeoMeta from '../components/SeoMeta.astro';
+import PortalHeader from '../components/PortalHeader.astro';
+import PortalFooter from '../components/PortalFooter.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  schemas?: Record<string, unknown>[];
+}
+
+const { title, description, canonicalPath, schemas = [] } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <SeoMeta
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      schemas={schemas}
+    />
+  </head>
+  <body>
+    <PortalHeader />
+    <main>
+      <slot />
+    </main>
+    <PortalFooter />
+
+    <!-- 全局优惠码复制与操作反馈 Toast -->
+    <div id="portal-toast" class="portal-toast" role="status" aria-live="polite"></div>
+
+    <script is:inline>
+      (() => {
+        const toastEl = document.getElementById('portal-toast');
+        let toastTimer = null;
+
+        function showToast(message) {
+          if (!toastEl) return;
+          toastEl.textContent = message;
+          toastEl.classList.add('is-visible');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastEl.classList.remove('is-visible');
+          }, 2200);
+        }
+
+        window.__portalToast = showToast;
+
+        document.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-copy-coupon]');
+          if (!btn) return;
+          const code = btn.getAttribute('data-copy-coupon');
+          if (!code) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+              showToast(`已复制优惠码：${code}`);
+            });
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(`已复制优惠码：${code}`);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+---
+
+<PortalLayout
+  title="页面未找到 (404) - 2027 机场推荐与跨境网络评测门户"
+  description="抱歉，您访问的页面不存在或已迁移。您可以通过下方核心频道快速返回 2027 机场推荐首页、全库排行榜、AI 纯净 IP 榜或实用工具箱。"
+>
+  <div class="portal-container" style="padding-top: 64px; padding-bottom: 64px; max-width: 720px;">
+    <div class="portal-card" style="padding: 36px; text-align: center;">
+      <div class="portal-num" style="font-size: 3rem; font-weight: 800; color: var(--portal-brand); line-height: 1;">
+        404
+      </div>
+      <h1 style="margin: 12px 0 10px; font-size: 1.5rem;">您访问的页面不存在或已迁移</h1>
+      <p style="margin: 0 0 24px; font-size: 0.9375rem; color: var(--portal-text-muted);">
+        可能是链接拼写有误或旧版测评路由已归档。请直接前往以下核心决策频道或按下 <kbd class="masthead-kbd">⌘K</kbd> 搜索全站。
+      </p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+        <a href="/" class="portal-btn portal-btn-primary">返回门户首页</a>
+        <a href="/ranking/" class="portal-btn portal-btn-outline">15 家机场排行总表</a>
+        <a href="/vs/" class="portal-btn portal-btn-outline">品牌双边对决 PK</a>
+        <a href="/tools/" class="portal-btn portal-btn-outline">实用工具箱</a>
+      </div>
+    </div>
+  </div>
+</PortalLayout>

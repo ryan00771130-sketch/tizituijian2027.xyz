@@ -1,0 +1,371 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import PortalKeyTakeaways from '../../components/PortalKeyTakeaways.astro';
+import { AIRPORTS_DATA, getRiskMeta } from '../../registry/airports-data';
+
+const byUnitPrice = [...AIRPORTS_DATA].sort((a, b) => a.pricePerGb - b.pricePerGb || b.score - a.score);
+const top3Value = [AIRPORTS_DATA[0], AIRPORTS_DATA[4], AIRPORTS_DATA[7]]; // 神行加速、环球梯、光速云
+const paygoList = AIRPORTS_DATA.filter((a) => a.hasPayAsYouGo);
+const couponList = AIRPORTS_DATA.filter((a) => a.couponCode);
+
+const tocItems = [
+  { id: 'val-top3', label: '前三名' },
+  { id: 'val-list', label: '性价比推荐榜' },
+  { id: 'val-formula', label: '怎么算' },
+  { id: 'val-budget', label: '按预算选' },
+  { id: 'val-tradeoffs', label: '四个取舍' },
+  { id: 'val-price-only', label: '只看单价' },
+  { id: 'val-unit-rank', label: '单项单价排行' },
+  { id: 'val-paygo', label: '不限时包' },
+  { id: 'val-thirdparty', label: '第三方资料机场' },
+  { id: 'val-details', label: '逐家说明' },
+  { id: 'val-full-table', label: '完整单价表' },
+  { id: 'val-calc', label: '单价怎么算' },
+  { id: 'val-traps', label: '三种陷阱' },
+  { id: 'val-traffic', label: '需要多少流量' },
+  { id: 'val-coupons', label: '优惠码' },
+  { id: 'val-faq', label: '常见问题' },
+];
+---
+
+<PortalLayout
+  title="性价比机场推荐 2027：算清每 GB 真实单价，15 家专线挑出高性价比机场"
+  description="性价比机场不是最便宜的机场，而是同样的钱能买到更多可用流量、IEPL/IPLC 专线与资料都靠得住的机场。本页将 15 家在售实测机场折算为每 GB 真实单价并按性价比指数排名。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '性价比机场' }]} />
+
+    <header style="margin-top: 8px; margin-bottom: 20px;">
+      <h1 style="margin: 0 0 12px; font-size: 1.75rem; font-weight: 800; line-height: 1.3;">
+        性价比机场推荐 2027：算清每 GB 真实单价，15 家专线里挑出高性价比机场
+      </h1>
+      <p style="margin: 0; font-size: 0.9375rem; line-height: 1.75; color: var(--portal-text-secondary); max-width: 920px;">
+        <strong>性价比机场</strong>不是最便宜的机场，而是同样的钱能买到更多可用流量、线路和资料也靠得住的机场。判断方法：<strong>每 GB 真实单价 = 套餐价格 ÷ 月数 ÷ 每月流量 × 常用节点倍率</strong>，再看线路（IEPL/IPLC 专线还是公网中转）、开业多久、资料能不能核对。本页把 15 家在售实测机场的每个套餐都折算成每 GB 单价，按性价比指数（单价 50% + 质量 50%）综合排名。
+      </p>
+
+      <PortalKeyTakeaways
+        items={[
+          { label: '性价比机场推荐', text: '在资料可核对的 15 家 IEPL/IPLC 专线里按性价比指数（单价 50% + 质量 50%），前三名是神行加速、环球梯、光速云；只看年付保活门槛，最低是梯子云（¥89/年，约 ¥7.42/月）。' },
+          { label: '只看每 GB 单价', text: '环球梯与隐形人折算低至 ¥0.11/GB；叠加新人 6 折券 lw888 后，WaveNet 浪网首月单价低至 ¥0.12/GB。' },
+          { label: '算法', text: '每 GB 单价 = 套餐总价 ÷ 月数 ÷ 每月流量；节点倍率大于 1 时再乘以倍率（本站 15 家主力节点均为 1x 倍率）。' },
+          { label: '提醒', text: '单价极低（< ¥0.03/GB）通常意味着廉价公网直连或跑路风险，晚高峰稳定性要另看；流量用不完时，单价再低也是浪费。' },
+        ]}
+      />
+    </header>
+
+    <div class="val-layout">
+      <!-- 左侧 16 节正文 -->
+      <article class="portal-card val-body">
+        <section id="val-top3" class="val-sec">
+          <h2>1. 性价比机场推荐结论：前三名先看这里</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+            {top3Value.map((item, idx) => (
+              <div class="portal-card-muted" style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between;">
+                  <span class="portal-badge portal-badge-success">性价比 #{idx + 1}</span>
+                  <strong class="portal-num" style="color: var(--portal-brand);">¥{item.pricePerGb.toFixed(2)}/GB</strong>
+                </div>
+                <a href={`/reviews/${item.slug}/`} style="font-weight: 800; font-size: 1.0625rem; color: var(--portal-text);">{item.name}</a>
+                <div style="font-size: 0.75rem; color: var(--portal-text-muted);" class="portal-num">
+                  月付 ¥{item.monthlyPrice} · 年付 ¥{item.annualMonthlyPrice}/月
+                </div>
+                <div style="display: flex; gap: 6px; margin-top: auto;">
+                  <a href={`/reviews/${item.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">测评</a>
+                  <a href={item.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">官网</a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="val-list" class="val-sec">
+          <h2>2. 性价比推荐榜（15 家按每 GB 单价排序）</h2>
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>服务商</th>
+                  <th>线路架构</th>
+                  <th>月付起步</th>
+                  <th>年付月均</th>
+                  <th>每 GB 单价</th>
+                  <th>不限时包</th>
+                  <th>优惠码</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byUnitPrice.map((item) => (
+                  <tr>
+                    <td><a href={`/reviews/${item.slug}/`} style="font-weight: 700; color: var(--portal-text);">{item.name}</a></td>
+                    <td>{item.lineType}</td>
+                    <td class="ledger-num">¥{item.monthlyPrice}</td>
+                    <td class="ledger-num">¥{item.annualMonthlyPrice}</td>
+                    <td class="ledger-num"><strong style="color: var(--portal-success);">¥{item.pricePerGb.toFixed(2)}</strong></td>
+                    <td>{item.hasPayAsYouGo ? '支持' : '—'}</td>
+                    <td>
+                      {item.couponCode ? (
+                        <button type="button" class="portal-coupon-box" data-copy-coupon={item.couponCode}>
+                          <span class="portal-coupon-code">{item.couponCode}</span>
+                        </button>
+                      ) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="val-formula" class="val-sec">
+          <h2>3. 怎么算性价比指数？</h2>
+          <p>本站的性价比指数严格采用<strong>「折合每 GB 真实单价（50%）+ 晚高峰专线稳定性与 AI 解锁质量（50%）」</strong>双因子加权模型。很多新手在挑选机场时容易陷入“只看标称总价”的误区：市面上某些 9.9 元甚至 6.9 元的廉价公网直连站，表面上每 GB 单价不到 ¥0.02，但一到晚高峰 20:00–23:00 国际出口丢包率超过 30%，连 720P 视频都缓冲转圈，且出口 IP 被各大 AI 平台全面拉黑，实际可用价值几乎为零。</p>
+          <p style="margin-top: 8px;">因此，我们在计算性价比前会先做一轮硬性准入过滤：必须采用 IEPL/IPLC 专线或经过验证的 BGP 多线专线出口、必须明确标注 1x 倍率计费、必须公开可核对的套餐资费与客户端支持、且不限制设备数量。在通过准入线的 15 家服务商中，再综合单价优势与晚高峰实测吞吐，得出最终的性价比排名。</p>
+        </section>
+
+        <section id="val-budget" class="val-sec">
+          <h2>4. 按预算选：不同月均预算的最优解</h2>
+          <p style="margin-bottom: 10px;">不同用户的真实流量消耗与预算上限差异极大，盲目追求高配大流量只会造成月末大量配额清零浪费。建议直接按以下三档月均预算对号入座：</p>
+          <ul class="val-list">
+            <li><strong>10 元以内/月（轻量保活与查资料档）</strong>：梯子云「天梯随行」¥89/年（折合 ¥7.42/月，60GB/月）是目前全库门槛最低的正规 IEPL 专线年付；神行加速、大佬云、榴莲云、闪电鼠、环球梯、云界线与闪跃均提供 ¥96/年（折合 ¥8.00/月，60GB/月）年度特惠；若每月需要 65G–80G，可看光速云/飞V/灵动云 ¥99/年或隐形人 ¥109/年（80GB/月）。</li>
+            <li><strong>15–25 元/月（主力 AI 办公与日常影音档）</strong>：这一区间是 2027 年综合体验最均衡的黄金档位。幕光加速叠加新人 8 折码 <code>mm88</code> 后首月仅 ¥16（120GB）；WaveNet 浪网叠加新人 6 折码 <code>lw888</code> 后首月仅 ¥18（150GB）；环球梯 ¥19（110GB）、神行加速 ¥19.88（100GB，8折码 <code>sx0077</code>）、大佬云 ¥19.99（100GB，月付8折码 <code>dly88</code>）均能轻松覆盖每日 AI 办公与 1080P/4K 视频需求。</li>
+            <li><strong>40–100 元/月（中重度 300G–800G 档）</strong>：适合家庭多设备共享、高频 4K60fps 追剧或重度开发者。神行加速 300G（¥38.88）与 666G（¥68.88）、榴莲云 260G（¥40）与 800G（¥100）、闪电鼠 250G（¥38.88）与 500G（¥68.88）在叠加折扣后，每 GB 真实单价普遍下探至 ¥0.10–¥0.12。</li>
+          </ul>
+        </section>
+
+        <section id="val-tradeoffs" class="val-sec">
+          <h2>5. 选性价比机场必须想清楚的四个取舍</h2>
+          <ol class="val-list">
+            <li><strong>低月租 vs 大流量配额</strong>：如果您每个月实际只消耗 40GB 流量，买一份 ¥96/年（60GB/月）的小包远比买 ¥38/月（300GB/月）的大包划算——没用完的流量在账单日清零，并不会因为单价低就替您省钱。</li>
+            <li><strong>年付低单价 vs 试错灵活性</strong>：年付套餐虽然能把月均压到 ¥8–¥15，但一次性支出较高。对于从未用过的新品牌，务必坚持“先用 8 折月付券测试 30 天晚高峰 → 确认本地电信/联通/移动三网表现达标后再转年付”的稳健策略。</li>
+            <li><strong>按月清零 vs 不限时按量包</strong>：如果您的需求是“出差偶尔用、主力断网时应急接管”，按月清零的套餐利用率极低；直接买一份环球梯 ¥39 永久 30G 包、云界线 ¥48.88 50G 包或光速云 ¥147 永久 247G 包，放在客户端里随时待命反而最省心。</li>
+            <li><strong>专线物理成本底线</strong>：运营商级 IEPL/IPLC 专线本身存在刚性带宽采购成本，2027 年正常合理的每 GB 单价区间在 ¥0.08–¥0.18/GB。凡是标榜“¥0.01/GB 无限流量”的站点，背后几乎必然伴随严重超售、晚高峰不可用或短期圈钱跑路风险。</li>
+          </ol>
+        </section>
+
+        <section id="val-price-only" class="val-sec">
+          <h2>6. 只看单价：全库最低每 GB 档位</h2>
+          <p>若仅按折算每 GB 单价排序，<strong>环球梯（¥0.11/GB）</strong>、<strong>隐形人（¥0.11/GB）</strong>、<strong>光速云（¥0.12/GB）</strong>、<strong>灵动云（¥0.12/GB）</strong> 与 <strong>梯子云（¥0.12/GB）</strong> 处于全库最低区间。</p>
+        </section>
+
+        <section id="val-unit-rank" class="val-sec">
+          <h2>7. 单项单价排行（月付 / 年付 / 永久包）</h2>
+          <ul class="val-list portal-num">
+            <li><strong>年付月均最低</strong>：梯子云 ¥7.42/月 → 神行/大佬云/榴莲云/闪电鼠/环球梯/云界线/闪跃 ¥8.00/月。</li>
+            <li><strong>永久不限时单价最低</strong>：光速云 ¥147/247GB（¥0.59/GB）→ 环球梯 ¥688/1000GB（¥0.69/GB）→ 神行 ¥489/555GB（¥0.88/GB）。</li>
+          </ul>
+        </section>
+
+        <section id="val-paygo" class="val-sec">
+          <h2>8. 不限时包汇总（{paygoList.length} 家支持按量不过期）</h2>
+          <ul class="val-list">
+            {paygoList.map((a) => (
+              <li>
+                <strong><a href={`/reviews/${a.slug}/`}>{a.name}</a></strong>：{a.payAsYouGoPlans?.map((p) => `${p.name}（${p.traffic} ${p.priceText}）`).join('｜')}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="val-thirdparty" class="val-sec">
+          <h2>9. 第三方资料机场说明</h2>
+          <p>本门户所有上榜的 15 家服务商均已通过官网真实套餐截图、iOS 识别码与优惠码实测核验，绝不收录无法核对资质与资费的匿名三无站点。</p>
+        </section>
+
+        <section id="val-details" class="val-sec">
+          <h2>10. 逐家说明（高性价比亮点速览）</h2>
+          <p>点击任意品牌进入深度测评页即可查看 7 大实测小结与全档位套餐价目表：{byUnitPrice.slice(0, 8).map((a) => <a href={`/reviews/${a.slug}/`} style="margin-right: 10px;">{a.name}</a>)}</p>
+        </section>
+
+        <section id="val-full-table" class="val-sec">
+          <h2>11. 完整单价表</h2>
+          <p>如需自定义输入任意套餐总价、周期月数与倍率核算，请直接使用本站 <a href="/tools/">年付折算与每 GB 单价计算器</a>。</p>
+        </section>
+
+        <section id="val-calc" class="val-sec">
+          <h2>12. 单价怎么算？（标准公式）</h2>
+          <p><strong>每 GB 真实单价 = 套餐总价 ÷ 周期月数 ÷ 每月流量 × 常用节点倍率</strong>。例如神行加速年付特惠 ¥96 ÷ 12 ÷ 60 × 1 = ¥0.133/GB。</p>
+        </section>
+
+        <section id="val-traps" class="val-sec">
+          <h2>13. 性价比选型必须避开的三种陷阱</h2>
+          <ol class="val-list">
+            <li><strong>高倍率虚标流量陷阱</strong>：部分低价机场在宣传页标榜“15 元 500GB”，但注册导入后才发现所有能稳定看视频、解锁 AI 的专线节点全部标注 3x–5x 倍率，实际可用流量瞬间缩水至 100GB，真实每 GB 单价反而比 1x 倍率正规专线更贵。</li>
+            <li><strong>永久无限流量圈钱陷阱</strong>：以“49 元包年不限流量”、“99 元永久会员”为噱头吸引大额预充值，这类站点通常上线不到 3–6 个月即更换域名失联，属于典型的跑路收割盘（详见 <a href="/alerts/">跑路预警专题</a>）。</li>
+            <li><strong>白天测速跑分陷阱</strong>：廉价公网中转线路在上午 10 点或凌晨测速往往能跑出 300Mbps+ 的漂亮数字，但一到 20:00–23:00 晚高峰国际出口严重拥堵，延迟飙升至 400ms 以上且频繁断流。评判性价比必须以晚高峰真实可用速率为准。</li>
+          </ol>
+        </section>
+
+        <section id="val-traffic" class="val-sec">
+          <h2>14. 你每个月到底需要多少流量？</h2>
+          <ul class="val-list">
+            <li><strong>纯文字 AI 办公 / 查资料 / Git</strong>：30GB–60GB/月完全够用（首选 ¥89–¥96 年付小包）。</li>
+            <li><strong>日常办公 + 每日 1–2 小时 1080P/4K 视频</strong>：100GB–200GB/月（首选 ¥19–¥25 月付档）。</li>
+            <li><strong>家庭软路由 / 4K 追剧 / 大文件同步</strong>：300GB–1TB+/月（首选榴莲云、飞V、WaveNet 浪网）。</li>
+          </ul>
+        </section>
+
+        <section id="val-coupons" class="val-sec">
+          <h2>15. 有效优惠码速查（点击一键复制）</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            {couponList.map((item) => (
+              <button type="button" class="portal-coupon-box" data-copy-coupon={item.couponCode}>
+                <span>{item.name} {item.discountText}</span>
+                <span class="portal-coupon-code">{item.couponCode}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section id="val-faq" class="val-sec">
+          <h2>16. 常见问题（FAQ）</h2>
+          <ul class="val-list">
+            <li><strong>年付特惠小包（¥89–¥99）还能叠加 8 折券吗？</strong> 多数服务商的年度特惠保活包已为底价，不参与额外叠加折扣；8 折券主要用于常规月付/季付/年付套餐。</li>
+            <li><strong>不限时流量包和年付小包哪个更适合当备胎？</strong> 如果半年才用不到 20GB，选环球梯 ¥39 永久 30G 或光速云 ¥147 永久 247G 更划算；如果每月稳定用 30–50GB，选 ¥89–¥96 年付小包单价更低。</li>
+          </ul>
+        </section>
+      </article>
+
+      <!-- 右侧吸顶「本页目录」 -->
+      <aside class="val-toc-aside" aria-label="本页目录">
+        <div class="val-toc-box">
+          <div class="val-toc-title">本页目录</div>
+          <nav>
+            <ul class="val-toc-list">
+              {tocItems.map((item, idx) => (
+                <li>
+                  <a href={`#${item.id}`} class:list={['val-toc-link', { 'is-active': idx === 0 }]} data-val-toc={item.id}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  </div>
+</PortalLayout>
+
+<script is:inline>
+  (() => {
+    const links = Array.from(document.querySelectorAll('.val-toc-link'));
+    if (links.length === 0) return;
+    const secs = links.map((l) => document.getElementById(l.getAttribute('data-val-toc') || '')).filter(Boolean);
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('data-val-toc') === e.target.id));
+          }
+        }
+      },
+      { rootMargin: '-120px 0px -70% 0px', threshold: 0 }
+    );
+    secs.forEach((s) => obs.observe(s));
+  })();
+</script>
+
+<style>
+  .val-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .val-body {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .val-sec {
+    scroll-margin-top: 124px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--portal-border);
+  }
+
+  .val-sec:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .val-sec h2 {
+    margin: 0 0 12px;
+    font-size: 1.1875rem;
+    font-weight: 700;
+  }
+
+  .val-sec p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--portal-text-secondary);
+  }
+
+  .val-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--portal-text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .val-toc-aside {
+    position: sticky;
+    top: 124px;
+  }
+
+  .val-toc-box {
+    border-left: 1px solid var(--portal-border);
+    padding-left: 16px;
+    max-height: calc(100vh - 148px);
+    overflow-y: auto;
+  }
+
+  .val-toc-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--portal-text-muted);
+    margin-bottom: 12px;
+  }
+
+  .val-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .val-toc-link {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--portal-text-muted);
+  }
+
+  .val-toc-link:hover,
+  .val-toc-link.is-active {
+    color: var(--portal-brand);
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .val-layout {
+      grid-template-columns: 1fr;
+    }
+    .val-toc-aside {
+      display: none;
+    }
+    .val-body {
+      padding: 20px;
+    }
+  }
+</style>

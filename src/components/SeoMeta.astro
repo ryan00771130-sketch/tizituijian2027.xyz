@@ -1,0 +1,36 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  schemas?: Record<string, unknown>[];
+}
+
+const { title, description, canonicalPath, schemas = [] } = Astro.props;
+const siteOrigin = Astro.site?.origin ?? 'https://tizituijian2027.xyz';
+const pathname = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = new URL(pathname, siteOrigin).toString();
+const ogImageUrl = new URL('/og-cover.svg', siteOrigin).toString();
+const fullTitle = title.includes('梯子推荐') || title.includes('2027机场推荐')
+  ? title
+  : `${title} - 2027机场推荐评测门户`;
+---
+
+<title>{fullTitle}</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:site_name" content="2027机场推荐 · 跨境网络评测基准" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

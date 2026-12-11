@@ -1,0 +1,59 @@
+---
+export interface Props {
+  dateLabel?: string;
+  items: { label: string; text: string }[];
+}
+
+const { dateLabel = '2027-01-15', items } = Astro.props;
+---
+
+<aside class="portal-takeaways" aria-label="要点速览">
+  <div class="portal-takeaways-head portal-num">
+    <strong>要点速览</strong>
+    <span>· 截至 {dateLabel}</span>
+  </div>
+  <ul class="portal-takeaways-list">
+    {items.map((item) => (
+      <li>
+        <strong>{item.label}：</strong>
+        <span>{item.text}</span>
+      </li>
+    ))}
+  </ul>
+</aside>
+
+<style>
+  .portal-takeaways {
+    margin: 16px 0 24px;
+    padding: 16px 20px;
+    background-color: #FFFBF5;
+    border: 1px solid #FDE68A;
+    border-left: 3px solid #D97706;
+    border-radius: var(--portal-radius-sm);
+  }
+
+  .portal-takeaways-head {
+    font-size: 0.8125rem;
+    color: var(--portal-text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .portal-takeaways-head strong {
+    color: var(--portal-text);
+  }
+
+  .portal-takeaways-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--portal-text-secondary);
+  }
+
+  .portal-takeaways-list strong {
+    color: var(--portal-text);
+  }
+</style>

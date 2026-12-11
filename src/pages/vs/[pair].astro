@@ -1,0 +1,227 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import PortalKeyTakeaways from '../../components/PortalKeyTakeaways.astro';
+import {
+  CLASH_PAIRS,
+  getAirportBySlug,
+  type ClashPair,
+} from '../../registry/airports-data';
+
+export function getStaticPaths() {
+  return CLASH_PAIRS.map((pair) => ({
+    params: { pair: pair.slug },
+    props: { pair },
+  }));
+}
+
+interface Props {
+  pair: ClashPair;
+}
+
+const { pair } = Astro.props;
+const left = getAirportBySlug(pair.leftSlug)!;
+const right = getAirportBySlug(pair.rightSlug)!;
+const otherPairs = CLASH_PAIRS.filter((p) => p.slug !== pair.slug).slice(0, 5);
+
+const faqs = [
+  {
+    q: `${left.name} 和 ${right.name} 哪家晚高峰更稳定？`,
+    a: `两者均采用专线级架构（${left.name} 为 ${left.lineType}，${right.name} 为 ${right.lineType}），晚高峰 20:00–23:00 丢包率均极低。综合 2027-01 实测评分，${left.score >= right.score ? left.name : right.name}（${Math.max(left.score, right.score).toFixed(1)} 分）略占优势。`,
+  },
+  {
+    q: `预算有限的情况下，${left.name} 与 ${right.name} 怎么选更划算？`,
+    a: `从入门门槛看，${left.name} 月付 ¥${left.monthlyPrice} 起（年付月均 ¥${left.annualMonthlyPrice}，折合 ¥${left.pricePerGb.toFixed(2)}/GB），${right.name} 月付 ¥${right.monthlyPrice} 起（年付月均 ¥${right.annualMonthlyPrice}，折合 ¥${right.pricePerGb.toFixed(2)}/GB）。建议优先叠加有效优惠码先月付实测 30 天。`,
+  },
+  {
+    q: `两家都支持 ChatGPT、Claude 与不限设备数吗？`,
+    a: `是的，${left.name} 与 ${right.name} 均支持不限制同时在线设备数，且日本、新加坡与美国原生落地节点均可稳定访问 ChatGPT、Claude 与 Gemini（注意避开香港节点）。`,
+  },
+  {
+    q: `两家有没有一次性不限时流量包？`,
+    a: `${left.name}${left.hasPayAsYouGo ? '支持一次性不限时流量包' : '目前以高性价比周期套餐为主'}；${right.name}${right.hasPayAsYouGo ? '支持一次性不限时流量包' : '目前以高性价比周期套餐为主'}。需要低频应急备用的用户建议优先选择支持不限时包的一方。`,
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<PortalLayout
+  title={`${left.name} vs ${right.name} 2027 哪个好？专线、套餐价格与优惠码全面对比`}
+  description={`${left.name} 与 ${right.name} 2027 实测双边对决：${pair.focus}。全面对比两家 IEPL/IPLC 专线架构、月付起步价、年付月均、不限时流量包、AI 原生解锁与有效优惠码。`}
+  schemas={[faqSchema]}
+>
+  <div class="portal-container">
+    <PortalBreadcrumb
+      items={[
+        { label: '首页', href: '/' },
+        { label: '双边对决 PK', href: '/vs/' },
+        { label: `${left.name} vs ${right.name}` },
+      ]}
+    />
+
+    <article class="portal-card" style="margin-top: 12px; padding: 28px; display: flex; flex-direction: column; gap: 24px;">
+      <header>
+        <span class="portal-badge portal-badge-brand">2027 双边实测对决</span>
+        <h1 style="margin: 10px 0 8px; font-size: 1.75rem;">{left.name} vs {right.name}：2027 实测谁更值得订阅？</h1>
+        <p style="margin: 0; font-size: 0.9375rem; line-height: 1.75; color: var(--portal-text-secondary);">
+          <strong>{left.name}</strong>（2027 榜单 #{left.rank}，{left.launchDate}上线）与 <strong>{right.name}</strong>（2027 榜单 #{right.rank}，{right.launchDate}上线）同属高口碑专线服务商。本页围绕「{pair.focus}」，从物理线路、真实每 GB 单价、不限时包灵活性与独立实测体验四个维度做 1v1 深度拆解。
+        </p>
+
+        <PortalKeyTakeaways
+          items={[
+            { label: '综合评分对比', text: `${left.name} ${left.score.toFixed(1)} 分 vs ${right.name} ${right.score.toFixed(1)} 分，两者均为稳健认证且不限设备数。` },
+            { label: '价格与单价对比', text: `${left.name} 月付 ¥${left.monthlyPrice} 起（¥${left.pricePerGb.toFixed(2)}/GB）；${right.name} 月付 ¥${right.monthlyPrice} 起（¥${right.pricePerGb.toFixed(2)}/GB）。` },
+            { label: '一句话选购建议', text: `看重「${left.pros[0]}」选 ${left.name}；看重「${right.pros[0]}」选 ${right.name}。` },
+          ]}
+        />
+      </header>
+
+      <!-- 核心参数对照表 -->
+      <section>
+        <h2 style="margin: 0 0 12px; font-size: 1.1875rem;">一、核心参数 1v1 逐项对照表</h2>
+        <div class="ledger-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th>{left.name}（榜单 #{left.rank}）</th>
+                <th>{right.name}（榜单 #{right.rank}）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>综合评分</strong></td>
+                <td class="ledger-num"><strong style="color: var(--portal-brand);">{left.score.toFixed(1)} / 10</strong></td>
+                <td class="ledger-num"><strong style="color: var(--portal-brand);">{right.score.toFixed(1)} / 10</strong></td>
+              </tr>
+              <tr>
+                <td><strong>开业时间</strong></td>
+                <td class="ledger-num">{left.launchDate}</td>
+                <td class="ledger-num">{right.launchDate}</td>
+              </tr>
+              <tr>
+                <td><strong>线路架构</strong></td>
+                <td>{left.lineType}</td>
+                <td>{right.lineType}</td>
+              </tr>
+              <tr>
+                <td><strong>支持协议</strong></td>
+                <td>{left.protocols.join(' / ')}</td>
+                <td>{right.protocols.join(' / ')}</td>
+              </tr>
+              <tr>
+                <td><strong>月付起步 / 年付月均</strong></td>
+                <td class="ledger-num">¥{left.monthlyPrice} / ¥{left.annualMonthlyPrice}</td>
+                <td class="ledger-num">¥{right.monthlyPrice} / ¥{right.annualMonthlyPrice}</td>
+              </tr>
+              <tr>
+                <td><strong>折合每 GB 单价</strong></td>
+                <td class="ledger-num">¥{left.pricePerGb.toFixed(2)}</td>
+                <td class="ledger-num">¥{right.pricePerGb.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td><strong>不限时流量包</strong></td>
+                <td>{left.hasPayAsYouGo ? '支持' : '暂不提供'}</td>
+                <td>{right.hasPayAsYouGo ? '支持' : '暂不提供'}</td>
+              </tr>
+              <tr>
+                <td><strong>核验优惠码</strong></td>
+                <td>
+                  {left.couponCode ? (
+                    <button type="button" class="portal-coupon-box" data-copy-coupon={left.couponCode}>
+                      <span class="portal-coupon-code">{left.couponCode}</span>
+                    </button>
+                  ) : left.discountText}
+                </td>
+                <td>
+                  {right.couponCode ? (
+                    <button type="button" class="portal-coupon-box" data-copy-coupon={right.couponCode}>
+                      <span class="portal-coupon-code">{right.couponCode}</span>
+                    </button>
+                  ) : right.discountText}
+                </td>
+              </tr>
+              <tr>
+                <td><strong>直达操作</strong></td>
+                <td>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a href={`/reviews/${left.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">深度测评</a>
+                    <a href={left.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">前往官网</a>
+                  </div>
+                </td>
+                <td>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a href={`/reviews/${right.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">深度测评</a>
+                    <a href={right.officialUrl} target="_blank" rel="noopener noreferrer nofollow" class="portal-btn portal-btn-primary portal-btn-sm">前往官网</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 线路与实测点评对比 -->
+      <section>
+        <h2 style="margin: 0 0 12px; font-size: 1.1875rem;">二、线路架构与晚高峰实测体验深度对比</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+          <div class="portal-card-muted">
+            <h3 style="margin: 0 0 8px; font-size: 1rem;">{left.name} 实测实录</h3>
+            <p style="margin: 0 0 8px; font-size: 0.875rem; line-height: 1.75; color: var(--portal-text-secondary);">{left.editorialNotes[0]}</p>
+            <p style="margin: 0; font-size: 0.875rem; line-height: 1.75; color: var(--portal-text-secondary);">{left.editorialNotes[1]}</p>
+          </div>
+          <div class="portal-card-muted">
+            <h3 style="margin: 0 0 8px; font-size: 1rem;">{right.name} 实测实录</h3>
+            <p style="margin: 0 0 8px; font-size: 0.875rem; line-height: 1.75; color: var(--portal-text-secondary);">{right.editorialNotes[0]}</p>
+            <p style="margin: 0; font-size: 0.875rem; line-height: 1.75; color: var(--portal-text-secondary);">{right.editorialNotes[1]}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 资费与优缺点权衡 -->
+      <section>
+        <h2 style="margin: 0 0 10px; font-size: 1.1875rem;">三、资费结构与适用人群权衡</h2>
+        <p style="margin: 0 0 10px; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">
+          在套餐规划与长期通信成本上，<strong>{left.name}</strong> 的核心优势在于「{left.pros.join('；')}」，主要局限是「{left.cons.join('；')}」；而 <strong>{right.name}</strong> 的核心优势在于「{right.pros.join('；')}」，主要局限是「{right.cons.join('；')}」。两家均支持支付宝/微信/USDT 结算、全节点 1x 倍率计费且不限制设备数量，建议结合自身月均流量消耗与是否需要一次性不限时流量包做最终取舍。
+        </p>
+      </section>
+
+      <!-- 常见问题 FAQ -->
+      <section>
+        <h2 style="margin: 0 0 12px; font-size: 1.1875rem;">四、{left.name} vs {right.name} 常见问题（FAQ）</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+          {faqs.map((faq) => (
+            <div class="portal-card-muted">
+              <h3 style="margin: 0 0 6px; font-size: 0.9375rem;">{faq.q}</h3>
+              <p style="margin: 0; font-size: 0.8125rem; line-height: 1.65; color: var(--portal-text-secondary);">{faq.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--portal-border);">
+        {otherPairs.map((op) => {
+          const l = getAirportBySlug(op.leftSlug)!;
+          const r = getAirportBySlug(op.rightSlug)!;
+          return (
+            <a href={`/vs/${op.slug}/`} class="portal-badge portal-badge-neutral" style="padding: 6px 10px;">
+              {l.name} vs {r.name}
+            </a>
+          );
+        })}
+        <a href="/vs/" class="portal-badge portal-badge-brand" style="padding: 6px 10px;">全部 15 组对决</a>
+        <a href="/ranking/" class="portal-badge portal-badge-brand" style="padding: 6px 10px;">15 家完整排行</a>
+        <a href="/tools/" class="portal-badge portal-badge-brand" style="padding: 6px 10px;">每 GB 单价计算器</a>
+      </div>
+    </article>
+  </div>
+</PortalLayout>

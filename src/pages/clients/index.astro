@@ -1,0 +1,38 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+import { CATEGORY_META, getArticlesByCategory } from '../../registry/knowledge-articles';
+
+const meta = CATEGORY_META.clients;
+const articles = getArticlesByCategory('clients');
+---
+
+<PortalLayout
+  title="跨平台代理客户端下载与选型指南 - 2027 机场推荐"
+  description="2027 全平台代理客户端官方下载与内核选型指南，全面对比 Clash Verge Rev、Shadowrocket 小火箭、FlClash、sing-box 与 Stash 的协议支持、内存占用与规则分流实战要点。"
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: meta.name }]} />
+    <header class="portal-section-head" style="margin-top: 8px;">
+      <div>
+        <h1 class="portal-section-title">{meta.name} · 跨平台工具选型</h1>
+        <p class="portal-section-desc">{meta.description}</p>
+      </div>
+    </header>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+      {articles.map((art) => (
+        <article class="portal-card" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--portal-text-muted);" class="portal-num">
+            <span class="portal-badge portal-badge-brand">{meta.name}</span>
+            <span>更新于 {art.updatedAt} · {art.readMinutes} 分钟阅读</span>
+          </div>
+          <h2 style="margin: 0; font-size: 1.0625rem;">
+            <a href={`/article/${art.category}/${art.slug}/`} style="color: var(--portal-text);">{art.title}</a>
+          </h2>
+          <p style="margin: 0; font-size: 0.8125rem; color: var(--portal-text-secondary); flex: 1;">{art.excerpt}</p>
+          <a href={`/article/${art.category}/${art.slug}/`} class="portal-btn portal-btn-outline portal-btn-sm">阅读指南 →</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</PortalLayout>

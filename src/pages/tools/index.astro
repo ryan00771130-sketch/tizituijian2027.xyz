@@ -1,0 +1,282 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalBreadcrumb from '../../components/PortalBreadcrumb.astro';
+
+const externalTools = [
+  { name: 'IP.skk.moe 分流检测', url: 'https://ip.skk.moe/', tag: '分流核验', desc: '同时检测国内直连 IP、海外代理 IP 与 DNS 出口归属，验证 Rule 规则是否生效。' },
+  { name: 'Scamalytics IP 欺诈分检测', url: 'https://scamalytics.com/ip', tag: 'AI 纯净度', desc: '查询当前落地节点的 IP 风险评分，辅助判断 ChatGPT / Claude 封号风险。' },
+  { name: 'Cloudflare Speedtest', url: 'https://speed.cloudflare.com/', tag: '带宽测速', desc: '权威单线程/多线程下载速率、上传吞吐与抖动（Jitter）综合测速平台。' },
+  { name: 'Fast.com (Netflix 测速)', url: 'https://fast.com/', tag: '流媒体测速', desc: 'Netflix 官方节点带宽测速工具，直观检验晚高峰 4K 流媒体真实承载力。' },
+  { name: 'BrowserLeaks WebRTC / DNS', url: 'https://browserleaks.com/dns', tag: '隐私防泄漏', desc: '深度排查浏览器 WebRTC 真实本地 IP 泄漏与 DNS 请求劫持问题。' },
+  { name: 'Ping0.cc 住宅/商宽属性', url: 'https://ping0.cc/', tag: 'IP 属性', desc: '快速识别落地节点属于原生住宅双 ISP、商宽还是高风控数据中心机房 IP。' },
+  { name: 'Ping.pe 全球路由丢包监控', url: 'https://ping.pe/', tag: '路由诊断', desc: '支持全球多地 ICMP Ping 与 MTR 路由追踪，定位国际出口拥堵节点。' },
+  { name: 'BGP.he.net ASN 自治系统查询', url: 'https://bgp.he.net/', tag: '线路核验', desc: '查询落地服务器所属 ASN 运营商与上游对接关系，验证是否为正规专线落地。' },
+  { name: 'Whoer.net 匿名度综合体检', url: 'https://whoer.net/', tag: '环境体检', desc: '综合核对时区、语言、DNS 与出口 IP 一致性，适合跨境电商与 AI 注册前自检。' },
+  { name: 'Clash Verge Rev 官方下载', url: 'https://github.com/clash-verge-rev/clash-verge-rev/releases', tag: '桌面客户端', desc: '开源 Mihomo 内核桌面主力客户端，支持 Windows、macOS 与 Linux。' },
+  { name: 'sing-box 官方文档与下载', url: 'https://sing-box.sagernet.org/', tag: '通用内核', desc: '新一代跨平台高性能代理核心，原生支持 VLESS、Trojan 与 Hysteria2。' },
+  { name: 'OpenWrt 官方固件选择器', url: 'https://firmware-selector.openwrt.org/', tag: '软路由', desc: '为家庭旁路由与硬件路由器定制纯净 OpenWrt 官方固件镜像。' },
+];
+
+const guideSections = [
+  { heading: '一、为什么不能只看客户端显示的 Ping 延迟数字？', body: '客户端默认的 TCP Ping 仅测量国内入口到中转机的单段握手时间，无法反映真正访问海外目标网站的速度。正确做法是使用 URL-Test（HTTP 204）测速，并结合 Fast.com 与 Cloudflare Speedtest 在 20:00–23:00 晚高峰实测真实吞吐。' },
+  { heading: '二、如何用真实每 GB 单价识破虚标低价机场？', body: '部分低价站点表面标称 500GB/月，实则主力节点全部采用 3x–5x 倍率计费，实际可用流量缩水至 100GB。使用下方计算器输入「常用节点倍率」即可立即还原真实每 GB 成本，并与 15 家 1x 倍率专线基准横向对比。' },
+  { heading: '三、AI 办公（ChatGPT / Claude）纯净度检测标准', body: '注册或高频使用 Claude、ChatGPT Plus 与 Gemini 前，建议先通过 Scamalytics 与 Ping0.cc 核验当前节点的欺诈分与原生属性，优先选择日本、新加坡或美国低风控原生商宽节点，并彻底避开中国香港节点。' },
+  { heading: '四、DNS 泄漏与 WebRTC 泄漏的快速排查', body: '若已切换至美国节点但 AI 平台仍提示地区不支持，往往是本地运营商 DNS 泄漏所致。打开 IP.skk.moe 与 BrowserLeaks，确认海外域名解析出口与代理节点位于同一地区；若不一致，请在客户端开启 Fake-IP 与 TUN 模式。' },
+  { heading: '五、晚高峰 4K/8K 流媒体缓冲与带宽瓶颈定位', body: '晚高峰视频卡顿时，先在 Fast.com 测得单线程速率：若低于 25Mbps 则难以流畅播放 4K60fps。此时可手动切换至同机场靠后编号的 IEPL 专线节点（避开拥挤的 01/02 号节点），或排查本地 Wi-Fi 路由器 2.4GHz 干扰。' },
+  { heading: '六、订阅链接安全与防 Token 泄露准则', body: '机场订阅链接包含您的专属鉴权 Token，切勿将其粘贴至来源不明的公共在线订阅转换网站。如需格式转换，请优先使用服务商官网自带的专用订阅链接，或直接采用支持多协议的 Clash Verge Rev / sing-box 客户端。' },
+  { heading: '七、主力专线 + 不限时备用包的黄金双保险配置', body: '对于依赖跨境网络进行日常开发与 AI 办公的用户，最稳健的方案是“主力月付/年付 IEPL 专线 + 一份一次性不限时流量包”（如神行加速 100G 不限时包、环球梯 39 元 30G 永久包或光速云 147 元 247G 永久包），彻底杜绝突发断网风险。' },
+];
+
+const faqs = [
+  { q: '真实每 GB 单价在什么区间才算合理？', a: '正规 IEPL / IPLC 专线的合理每 GB 单价通常在 ¥0.08–¥0.20/GB 之间；若某站点低于 ¥0.03/GB 且标榜无限流量，通常意味着严重超售或高跑路风险。' },
+  { q: '为什么 IP.skk.moe 显示国内和海外 IP 一样？', a: '说明您的客户端当前处于「全局模式（Global）」，所有国内流量也在绕道海外消耗套餐额度。请立即切换回「规则模式（Rule）」。' },
+  { q: 'Scamalytics 欺诈分多少以内适合使用 Claude / ChatGPT？', a: '一般建议欺诈分低于 30（低风险）且 IP 类型为商宽或双 ISP 住宅属性；若高于 75 则容易频繁弹出 Cloudflare 验证码。' },
+  { q: '客户端测速全红超时，但网页其实能打开是怎么回事？', a: '部分节点禁用了 ICMP Ping 或默认测速 URL 被拦截，建议在客户端设置中将测速链接更换为 http://cp.cloudflare.com/generate_204。' },
+  { q: '不限时流量包真的永远不过期吗？', a: '只要服务商持续稳定运营，一次性不限时流量包（如神行、大佬云、榴莲云、云界线、光速云永久C）均不按月清零，用完即止；注意环球梯的 80G/400G 包为 365 天有效，30G 与 1TB 包为永久不限时。' },
+  { q: '本页计算器会上传我的套餐数据吗？', a: '不会。所有计算与排障诊断逻辑均在浏览器本地原生运行，零后端请求、零隐私上报。' },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: '2027 跨境网络年付折算与每 GB 单价计算器',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PortalLayout
+  title="实用工具箱 - 12 款测速与 IP 纯净度检测工具 + 每 GB 单价计算器"
+  description="聚合 12 款精选跨境网络测速、IP 纯净度、DNS 防泄漏外部直达工具，内置年付折算与每 GB 单价计算器、排障自检清单以及 7 大实战测速排查指南。"
+  schemas={schemas}
+>
+  <div class="portal-container">
+    <PortalBreadcrumb items={[{ label: '首页', href: '/' }, { label: '实用工具箱' }]} />
+
+    <header class="portal-section-head" style="margin-top: 8px;">
+      <div>
+        <h1 class="portal-section-title">实用工具箱 · 12 款精选检测工具与资费核算</h1>
+        <p class="portal-section-desc">
+          一站式集齐 IP 纯净度核验、晚高峰带宽测速、DNS 防泄漏直达入口，以及本地实时每 GB 单价计算器与 7 大实战指南。
+        </p>
+      </div>
+    </header>
+
+    <!-- 交互式计算器 + 排障自检 -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-bottom: 36px;">
+      <section class="portal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="margin: 0; font-size: 1.125rem;">年付折算与每 GB 单价计算器</h2>
+          <span class="portal-badge portal-badge-brand">本地实时核算</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label for="calc-price" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">套餐总价（元）</label>
+            <input id="calc-price" type="number" value="96" min="1" step="1" class="portal-input" />
+          </div>
+          <div>
+            <label for="calc-months" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">周期月数</label>
+            <input id="calc-months" type="number" value="12" min="1" max="36" step="1" class="portal-input" />
+          </div>
+          <div>
+            <label for="calc-gb" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">每月流量（GB）</label>
+            <input id="calc-gb" type="number" value="60" min="1" step="10" class="portal-input" />
+          </div>
+          <div>
+            <label for="calc-mult" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">常用节点倍率</label>
+            <input id="calc-mult" type="number" value="1" min="0.1" max="10" step="0.1" class="portal-input" />
+          </div>
+        </div>
+
+        <div class="portal-card-muted" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center;">
+          <div>
+            <div style="font-size: 0.75rem; color: var(--portal-text-muted);">折合月均</div>
+            <strong id="out-monthly" class="portal-num" style="font-size: 1.25rem; color: var(--portal-brand);">¥8.00</strong>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--portal-text-muted);">实际可用 GB/月</div>
+            <strong id="out-real-gb" class="portal-num" style="font-size: 1.25rem;">60 GB</strong>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: var(--portal-text-muted);">真实元/GB</div>
+            <strong id="out-per-gb" class="portal-num" style="font-size: 1.25rem; color: var(--portal-success);">¥0.133</strong>
+          </div>
+        </div>
+
+        <p id="out-verdict" style="margin: 12px 0 0; font-size: 0.8125rem; color: var(--portal-text-secondary);"></p>
+      </section>
+
+      <section class="portal-card" id="diagnostic">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="margin: 0; font-size: 1.125rem;">订阅安全与节点排障自检</h2>
+          <span class="portal-badge portal-badge-success">交互诊断</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; font-size: 0.875rem;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" class="diag-check" value="time" />
+            <span>系统时间与标准北京时间误差超过 1 分钟（导致握手失败）</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" class="diag-check" value="conflict" />
+            <span>同时开启了多个代理软件、浏览器代理插件或游戏加速器</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" class="diag-check" value="hk-ai" />
+            <span>使用香港节点访问 ChatGPT / Claude 提示地区不支持</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" class="diag-check" value="sub-fail" />
+            <span>在开启旧代理的状态下更新订阅链接导致拉取超时</span>
+          </label>
+        </div>
+
+        <div id="diag-output" class="portal-card-muted" style="font-size: 0.8125rem; color: var(--portal-text-secondary);">
+          请勾选上方任意症状以获取对应修复指令。
+        </div>
+      </section>
+    </div>
+
+    <!-- 12 张精选外部直达工具卡片 -->
+    <section style="margin-bottom: 40px;">
+      <div class="portal-section-head">
+        <div>
+          <h2 class="portal-section-title">12 款精选网络检测与客户端官方直达工具</h2>
+          <p class="portal-section-desc">覆盖分流验证、AI 纯净度、晚高峰测速与主流客户端官方发布页</p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        {externalTools.map((tool) => (
+          <article class="portal-card" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="portal-badge portal-badge-brand">{tool.tag}</span>
+              <span style="font-size: 0.75rem; color: var(--portal-text-muted);">外部直达 ↗</span>
+            </div>
+            <h3 style="margin: 0; font-size: 1rem;">{tool.name}</h3>
+            <p style="margin: 0; font-size: 0.8125rem; color: var(--portal-text-secondary); flex: 1;">{tool.desc}</p>
+            <a href={tool.url} target="_blank" rel="noopener noreferrer" class="portal-btn portal-btn-outline portal-btn-sm">
+              打开工具 ↗
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 7 大实战长文小结 + 6 FAQ -->
+    <article class="portal-card" style="padding: 28px;">
+      <h2 style="margin: 0 0 18px; font-size: 1.375rem;">跨境网络测速、IP 纯净度核验与避坑实战全攻略（7 大核心小结）</h2>
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        {guideSections.map((sec) => (
+          <section>
+            <h3 style="margin: 0 0 6px; font-size: 1.0625rem;">{sec.heading}</h3>
+            <p style="margin: 0; font-size: 0.9375rem; line-height: 1.8; color: var(--portal-text-secondary);">{sec.body}</p>
+          </section>
+        ))}
+      </div>
+
+      <section style="margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--portal-border);">
+        <h2 style="margin: 0 0 14px; font-size: 1.125rem;">实用工具与测速常见问题 FAQ（6 项）</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;">
+          {faqs.map((faq) => (
+            <div class="portal-card-muted">
+              <h3 style="margin: 0 0 6px; font-size: 0.9375rem;">{faq.q}</h3>
+              <p style="margin: 0; font-size: 0.8125rem; line-height: 1.65; color: var(--portal-text-secondary);">{faq.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </article>
+  </div>
+</PortalLayout>
+
+<script is:inline>
+  (() => {
+    const priceEl = document.getElementById('calc-price');
+    const monthsEl = document.getElementById('calc-months');
+    const gbEl = document.getElementById('calc-gb');
+    const multEl = document.getElementById('calc-mult');
+    const outMonthly = document.getElementById('out-monthly');
+    const outRealGb = document.getElementById('out-real-gb');
+    const outPerGb = document.getElementById('out-per-gb');
+    const outVerdict = document.getElementById('out-verdict');
+
+    function recalc() {
+      const price = Math.max(0.01, parseFloat(priceEl.value) || 0);
+      const months = Math.max(1, parseFloat(monthsEl.value) || 1);
+      const gb = Math.max(1, parseFloat(gbEl.value) || 1);
+      const mult = Math.max(0.1, parseFloat(multEl.value) || 1);
+
+      const monthly = price / months;
+      const realGb = gb / mult;
+      const perGb = monthly / realGb;
+
+      outMonthly.textContent = `¥${monthly.toFixed(2)}`;
+      outRealGb.textContent = `${realGb.toFixed(0)} GB`;
+      outPerGb.textContent = `¥${perGb.toFixed(3)}`;
+
+      if (perGb < 0.03) {
+        outVerdict.textContent = '风控提示：真实每 GB 单价低于 ¥0.03，显著低于正规 IEPL 专线成本，请警惕低价超售或跑路风险。';
+        outVerdict.style.color = 'var(--portal-danger)';
+      } else if (perGb <= 0.14) {
+        outVerdict.textContent = '评估结论：处于高性价比区间（¥0.03–¥0.14/GB），适合日常主力与大流量场景。';
+        outVerdict.style.color = 'var(--portal-success)';
+      } else {
+        outVerdict.textContent = '评估结论：处于中高端专线定价区间（>¥0.14/GB），请重点核验其晚高峰稳定性与 AI 原生解锁能力。';
+        outVerdict.style.color = 'var(--portal-brand)';
+      }
+    }
+
+    [priceEl, monthsEl, gbEl, multEl].forEach((el) => {
+      if (el) el.addEventListener('input', recalc);
+    });
+    recalc();
+
+    const checks = document.querySelectorAll('.diag-check');
+    const diagOut = document.getElementById('diag-output');
+    const adviceMap = {
+      time: '• 开启操作系统「自动设置时间」并立即同步网络时间服务器。',
+      conflict: '• 彻底退出多余代理客户端并禁用浏览器代理扩展，仅保留单一主客户端运行。',
+      'hk-ai': '• 将 AI 策略组手动切换至日本、新加坡或美国原生节点，并清理站点 Cookie。',
+      'sub-fail': '• 先关闭系统代理直连刷新订阅，或前往官网控制台复制最新备用订阅域名。',
+    };
+
+    function updateDiag() {
+      const selected = Array.from(checks)
+        .filter((c) => c.checked)
+        .map((c) => adviceMap[c.value]);
+      if (selected.length === 0) {
+        diagOut.textContent = '请勾选上方任意症状以获取对应修复指令。';
+      } else {
+        diagOut.innerHTML = selected.map((line) => `<div style="margin-bottom:6px;">${line}</div>`).join('');
+      }
+    }
+
+    checks.forEach((c) => c.addEventListener('change', updateDiag));
+  })();
+</script>
+
+<style>
+  .portal-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--portal-border-strong);
+    border-radius: var(--portal-radius-sm);
+    background-color: var(--portal-surface);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
